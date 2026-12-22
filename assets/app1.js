@@ -401,7 +401,7 @@ function v(){var e=c("loginGo"),t=c("loginClose"),n=c("loginCode"),a=c("avLogin"
     document.body.appendChild(w);
   }
   function send(code, phone, b){
-    var A=window.MADINA_STUDENT, a=A&&A.get?A.get():null, dev=(a&&a.device)||"";
+    var A=window.MADINA_STUDENT, a=A&&A.get?A.get():null, dev=(a&&a.device)||localStorage.getItem("madina_device_v1")||"";
     if(!phone || String(phone).replace(/[^0-9]/g,"").length<10){ setMsg("اكتب رقم الموبايل كامل."); return; }
     b.disabled=true; b.textContent="بنتأكد…";
     post("student_transfer_device",{p_code:code,p_phone:String(phone),p_device_id:dev}).then(function(j){
