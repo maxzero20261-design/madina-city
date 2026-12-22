@@ -36,7 +36,11 @@
 <!-- ==================== ١. شاشة المدينة ==================== -->
 <div id="app" class="screen on">
   <div class="top">
-    <div class="shead" id="sHead"></div>
+    <div class="shrow">
+      <div class="shead" id="sHead"></div>
+      <button class="lbbtn" id="lbBtn" type="button" aria-label="ترتيب الفصل" title="ترتيب الفصل"><span class="lbico" aria-hidden="true"><i></i><i></i><i></i></span><b>الترتيب</b></button>
+    </div>
+    <div class="cfeed" id="cFeed" hidden></div>
     <div class="tasks" id="tasks"></div>
   </div>
 
@@ -300,6 +304,17 @@
 </div>
 
 <!-- ==================== الإعدادات والبيانات ==================== -->
+<div class="sheet" id="lbSheet">
+  <div class="box">
+    <div class="doc-head"><span class="doc-kind">ترتيب الفصل</span><span class="doc-lesson">أول عشرة في الفصل</span></div>
+    <div class="doc-title">مين الأول في فصلك؟</div>
+    <div class="lbhead" id="lbHead"><span>المركز</span><span>الطالب</span><span>النقاط</span></div>
+    <div class="lblist" id="lbList"></div>
+    <div class="cost-note" id="lbNote" style="text-align:center;margin-top:8px">النقاط = ١٠٠ لكل وثيقة مختمة + ٥ لكل إجابة صح.</div>
+    <button class="btn block" id="lbClose" style="margin-top:9px">تم</button>
+  </div>
+</div>
+
 <div class="sheet" id="loginSheet">
   <div class="box">
     <div class="doc-head"><span class="doc-kind">دخول الطالب</span><span class="doc-lesson" id="loginSub">الكود اللي معلمك ادّاهولك</span></div>
