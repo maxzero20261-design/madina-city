@@ -142,3 +142,14 @@
 .topbar .tb-row .v-ico{width:22px;height:22px}
 .topbar .tb-row .vital .v-val{font-size:12.5px}
 @media (max-width:340px){.topbar .tb-row .v-ico{width:20px;height:20px}.topbar .tb-row .vital .v-val{font-size:11.5px}}
+
+/* QR scan (student login) */
+.btn.qrbtn{margin-top:9px;background:#241c10;border:1.5px solid var(--gold-soft);color:var(--gold-soft)}
+.qrview{position:relative;width:100%;height:min(52vh,300px);background:#0a0704;border:1.5px solid var(--frame);border-radius:12px;overflow:hidden;margin-top:8px}
+.qrview video{width:100%;height:100%;object-fit:cover;display:block;background:#0a0704}
+.qrfrm{position:absolute;inset:13%;border-radius:10px;box-shadow:0 0 0 999px #00000073}
+.qrfrm i{position:absolute;width:24px;height:24px;border:3px solid var(--gold-soft);display:block}
+.qrfrm i:nth-child(1){top:-2px;right:-2px;border-left:0;border-bottom:0;border-top-right-radius:9px}
+.qrfrm i:nth-child(2){top:-2px;left:-2px;border-right:0;border-bottom:0;border-top-left-radius:9px}
+.qrfrm i:nth-child(3){bottom:-2px;right:-2px;border-left:0;border-top:0;border-bottom-right-radius:9px}
+.qrfrm i:nth-child(4){bottom:-2px;left:-2px;border-right:0;border-top:0;border-bottom-left-radius:9px}
