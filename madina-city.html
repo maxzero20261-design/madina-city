@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e0b07">
 <title>مدينة العلم — النسخة اللي بتتلعب</title>
-<link rel="stylesheet" href="assets/app.css?v=56">
+<link rel="stylesheet" href="assets/app.css?v=57">
 <link rel="icon" href="data:,">
 
 </head>
@@ -321,9 +321,20 @@
     <div class="doc-title">اكتب كود الطالب</div>
     <div class="login-note">الكود بتاخده من معلمك. اللعبة شغالة عادي من غيره، والدخول بيخلي تقدمك يوصل لمعلمك.</div>
     <input class="login-input" id="loginCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD2345" maxlength="16">
+    <button class="btn ghost block qrbtn" id="qrScan" type="button">امسح الكود بالكاميرا</button>
     <div class="login-msg" id="loginMsg"></div>
     <button class="btn block" id="loginGo">دخول</button>
     <button class="btn ghost block" id="loginClose" style="margin-top:8px">إلغاء</button>
+  </div>
+</div>
+
+<div class="sheet" id="qrSheet">
+  <div class="box">
+    <div class="doc-head"><span class="doc-kind">مسح الكود</span><span class="doc-lesson">كاميرا الموبايل</span></div>
+    <div class="doc-title">وجّه الكاميرا ناحية الكود</div>
+    <div class="qrview"><video id="qrVideo" playsinline muted autoplay></video><div class="qrfrm"><i></i><i></i><i></i><i></i></div></div>
+    <div class="login-msg" id="qrMsg"></div>
+    <button class="btn ghost block" id="qrCancel" type="button">إلغاء</button>
   </div>
 </div>
 
@@ -408,8 +419,9 @@
 <div id="toasts"></div>
 
 <script id="gameContent" type="application/json"></script>
-<script src="assets/content.js?v=56"></script>
-<script src="assets/app1.js?v=56"></script>
+<script src="assets/content.js?v=57"></script>
+<script src="assets/jsqr.min.js?v=57"></script>
+<script src="assets/app1.js?v=57"></script>
 
 
 
@@ -426,7 +438,7 @@
 
 
 
-<script src="assets/app2.js?v=56"></script>
+<script src="assets/app2.js?v=57"></script>
 
 
 
