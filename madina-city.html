@@ -36,6 +36,7 @@
 <!-- ==================== ١. شاشة المدينة ==================== -->
 <div id="app" class="screen on">
   <div class="top">
+    <div class="shead" id="sHead"></div>
     <div class="tasks" id="tasks"></div>
   </div>
 
@@ -50,6 +51,8 @@
       <span class="fbico"></span><b>الأرض الزراعية</b><i class="fbdot" id="farmDot"></i>
     </button>
   </div>
+
+  <div class="units" id="unitsBar" aria-label="وحدات المنهج"></div>
 
 </div>
 
@@ -306,6 +309,18 @@
     <div class="login-msg" id="loginMsg"></div>
     <button class="btn block" id="loginGo">دخول</button>
     <button class="btn ghost block" id="loginClose" style="margin-top:8px">إلغاء</button>
+  </div>
+</div>
+
+<div class="sheet" id="nameSheet">
+  <div class="box">
+    <div class="doc-head"><span class="doc-kind">اسمك</span><span class="doc-lesson">لمعلمك</span></div>
+    <div class="doc-title">اكتب اسمك</div>
+    <div class="login-note">الاسم بيظهر لمعلمك في التقارير. تقدر تلعب عادي من غير ما تكتبه، بس معلمك مش هيعرفك.</div>
+    <input class="login-input" id="nameInput" type="text" autocomplete="off" spellcheck="false" maxlength="40" placeholder="اسمك">
+    <div class="login-msg" id="nameMsg"></div>
+    <button class="btn block" id="nameGo">حفظ الاسم</button>
+    <button class="btn ghost block" id="nameClose" style="margin-top:8px">بعدين</button>
   </div>
 </div>
 
