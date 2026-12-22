@@ -371,7 +371,7 @@ function v(){var e=c("loginGo"),t=c("loginClose"),n=c("loginCode"),a=c("avLogin"
   function setMsg(t){
     try{ var m=document.getElementById("mDevMsg"); if(m) m.textContent=t; }catch(e){}
   }
-  function show(code, canTransfer){
+  function show(code, canTransfer, devId){
     var old=document.getElementById("mDevWrap"); if(old) old.remove();
     var w=document.createElement("div"); w.id="mDevWrap";
     w.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(8,8,8,.92);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl";
@@ -394,14 +394,15 @@ function v(){var e=c("loginGo"),t=c("loginClose"),n=c("loginCode"),a=c("avLogin"
       card.appendChild(i);
       var b=document.createElement("button"); b.type="button"; b.textContent="تأكيد برقم الموبايل";
       b.style.cssText="width:100%;padding:12px;border-radius:10px;border:0;background:#d4af37;color:#111;font-weight:700;font-size:16px";
-      b.onclick=function(){ send(code, i.value, b); };
+      b.onclick=function(){ send(code, i.value, b, devId); };
       card.appendChild(b);
     }
     w.appendChild(card);
     document.body.appendChild(w);
   }
-  function send(code, phone, b){
-    var A=window.MADINA_STUDENT, a=A&&A.get?A.get():null, dev=(a&&a.device)||localStorage.getItem("madina_device_v1")||"";
+  function send(code, phone, b, devId){
+    var A=window.MADINA_STUDENT, a=A&&A.get?A.get():null;
+    var dev=devId||(a&&a.device)||localStorage.getItem("madina_device_v1")||"";
     if(!phone || String(phone).replace(/[^0-9]/g,"").length<10){ setMsg("اكتب رقم الموبايل كامل."); return; }
     b.disabled=true; b.textContent="بنتأكد…";
     post("student_transfer_device",{p_code:code,p_phone:String(phone),p_device_id:dev}).then(function(j){
@@ -470,8 +471,9 @@ function v(){var e=c("loginGo"),t=c("loginClose"),n=c("loginCode"),a=c("avLogin"
       }
       if(String(j.error||"").toLowerCase().indexOf("device_taken")>=0){
         var code=a.code, canT=!!j.can_transfer;
+        var dev0=(a&&a.device)||localStorage.getItem("madina_device_v1")||"";
         A.logout();
-        setTimeout(function(){ show(code, canT); },500);
+        setTimeout(function(){ show(code, canT, dev0); },500);
       }
     }).catch(function(){});
   }catch(e){}
