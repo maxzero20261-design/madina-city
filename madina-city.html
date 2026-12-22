@@ -4136,7 +4136,38 @@ function docInfo(d){
       ? '<p><b>لو خدت الكتاب كله:</b> ' + ar(bookPriceNow(bk)) + ' ذهب بدل ' + ar(bookSum(bk)) +
         ' — خصم ١٥٪، وبتدفع فرق اللي فاضل بس لو معاك جزء من الكتاب.</p>'
       : '');
+  infoAction(d);
   show('#infoSheet');
+}
+
+function infoAction(d){
+  var sh = document.getElementById('infoSheet'); if(!sh) return;
+  var oldBtn = document.getElementById('infAct'); if(oldBtn) oldBtn.parentNode.removeChild(oldBtn);
+  var oldNote = document.getElementById('infActNote'); if(oldNote) oldNote.parentNode.removeChild(oldNote);
+  var owned = !!S.owned[d.id], stamped = !!S.stamped[d.id];
+  var p = docPrice(d);
+  var btn = document.createElement('button');
+  btn.id = 'infAct'; btn.type = 'button'; btn.className = 'btn block'; btn.style.marginTop = '9px';
+  if(owned){
+    btn.textContent = stamped ? 'الوثيقة مختمة ✓' : 'افتح الوثيقة';
+    btn.disabled = stamped;
+    btn.onclick = function(){ if(!stamped){ hide('#infoSheet'); openDocument(d); } };
+  } else {
+    btn.textContent = p ? ('اشتري · ' + ar(p) + ' ذهب') : 'خدها';
+    btn.disabled = p > S.res.gold;
+    btn.onclick = function(){
+      if(btn.disabled) return;
+      takeDoc(d.id);
+      if(S.owned[d.id]){ hide('#infoSheet'); openDocument(d); }
+    };
+  }
+  var close = document.getElementById('infClose');
+  if(close && close.parentNode) close.parentNode.insertBefore(btn, close);
+  if(btn.disabled && !owned){
+    var note = document.createElement('div'); note.id = 'infActNote'; note.className = 'whynot';
+    note.textContent = 'محتاج ' + ar(p) + ' ذهب ومعاك ' + ar(S.res.gold);
+    if(btn.parentNode) btn.parentNode.insertBefore(note, btn.nextSibling);
+  }
 }
 $('#infClose').onclick = () => hide('#infoSheet');
 $('#infoSheet').onclick = e => { if(e.target && e.target.id === 'infoSheet') hide('#infoSheet'); };
@@ -4301,7 +4332,7 @@ function renderAuction(){
     [2, 5].forEach(inc => {
       const bb = document.createElement('button'); bb.className = 'ygobtn buy';
       const cost = Math.max(rival + inc, mine + 1) - mine;
-      bb.innerHTML = '+' + ar(inc) + '<small>' + ar(cost) + ' ذهب</small>';
+      bb.innerHTML = (S.res.gold < cost && !out) ? ('+' + ar(inc) + '<small>محتاج ' + ar(cost - S.res.gold) + ' أكتر</small>') : ('+' + ar(inc) + '<small>' + ar(cost) + ' ذهب</small>');
       bb.disabled = out || S.res.gold < cost;
       bb.onclick = () => aucBid(lot, inc);
       bar.appendChild(bb);
@@ -4358,12 +4389,12 @@ function renderResMarket(){
       const bar = document.createElement('div'); bar.className = 'mb';
       const buy = document.createElement('button');
       buy.className = 'mbtn buy';
-      buy.textContent = 'اشتري · ' + ar(pr.buy);
+      buy.textContent = S.res.gold < pr.buy ? ('محتاج ' + ar(pr.buy - S.res.gold) + ' ذهب') : ('اشتري · ' + ar(pr.buy));
       buy.disabled = S.res.gold < pr.buy;
       buy.onclick = () => buyRes(it.id);
       const sell = document.createElement('button');
       sell.className = 'mbtn sell';
-      sell.textContent = 'بيع · ' + ar(pr.sell);
+      sell.textContent = (S.res[it.id] || 0) <= 0 ? 'مفيش عندك' : ('بيع · ' + ar(pr.sell));
       sell.disabled = (S.res[it.id] || 0) <= 0;
       sell.onclick = () => sellRes(it.id);
       bar.appendChild(buy); bar.appendChild(sell);
@@ -4610,6 +4641,7 @@ function planPanel(docs, scopeName){
       const b = document.createElement('button'); b.className = 'pgo'; b.type = 'button';
       b.textContent = p ? ('اشتري · ' + ar(p)) : 'خدها';
       b.disabled = p > S.res.gold;
+      if(b.disabled){ b.textContent = 'محتاج ' + ar(p - S.res.gold) + ' ذهب'; }
       b.onclick = () => takeDoc(now.id);
       r1.appendChild(b);
     }
@@ -5072,6 +5104,11 @@ function renderBookView(box, info, opts){
     buyAll.disabled = price > S.res.gold;
     buyAll.onclick = () => { buyBook(bk); (opts.refresh || renderCurriculum)(); };
     box.appendChild(buyAll);
+    if(buyAll.disabled){
+      const why = document.createElement('div'); why.className = 'whynot';
+      why.textContent = 'محتاج ' + ar(price) + ' ذهب ومعاك ' + ar(S.res.gold);
+      box.appendChild(why);
+    }
   }
 
   box.appendChild(planPanel(docs, bk.name));
@@ -5106,30 +5143,18 @@ function renderBookView(box, info, opts){
     } else if(owned){
       cell.appendChild(ygoCard({ icon: bk.icon || 'curriculum', type: 'doc', family: 'مادة ' + d.subject, name: d.title,
         rbar: RARITY[rar].name, desc: descOfDoc(d), descShort: realLesson(d), meta: ar(d.questions.length) + ' أسئلة',
-        effect: 'معاك · افتحها وابدأ',
-        onInfo: () => docInfo(d), badge: 'افتح', badgeClass: 'warn', rarity: rar, noClamp: true }));
-      const bar = document.createElement('div'); bar.className = 'ygobtns';
-      const bb = document.createElement('button'); bb.className = 'ygobtn buy'; bb.textContent = 'افتح';
-      bb.onclick = () => openDocument(d);
-      bar.appendChild(bb); cell.appendChild(bar);
+        effect: 'معاك · دوس عليها وابدأ',
+        onInfo: () => openDocument(d), badge: 'افتح', badgeClass: 'warn', rarity: rar, noClamp: true }));
     } else {
       const p = docPrice(d);
       cell.appendChild(ygoCard({
         icon: bk.icon || 'curriculum', type: 'doc', family: 'مادة ' + d.subject, name: d.title,
         rbar: RARITY[rar].name, desc: descOfDoc(d), descShort: realLesson(d), meta: ar(d.questions.length) + ' أسئلة',
-        effect: p ? 'لسه مش معاك' : 'ببلاش — خدها',
+        effect: p ? 'لسه مش معاك · دوس تعرف تمنها' : 'ببلاش — دوس وخدها',
         badge: p ? 'اشتري' : 'ببلاش', badgeClass: 'warn',
-        disabled: p > S.res.gold, onInfo: () => docInfo(d),
+        disabled: false, onInfo: () => docInfo(d),
         rarity: rar, noClamp: true
       }));
-      if(p){
-        const bar = document.createElement('div'); bar.className = 'ygobtns';
-        const bb = document.createElement('button'); bb.className = 'ygobtn buy';
-        bb.textContent = 'اشتري · ' + ar(p);
-        bb.disabled = S.res.gold < p;
-        bb.onclick = () => takeDoc(d.id);
-        bar.appendChild(bb); cell.appendChild(bar);
-      }
     }
     dgrid.appendChild(cell);
   });
@@ -7863,6 +7888,11 @@ actFinish = function(){
 </script>
 <style>
 #bzList .edrow{flex-direction:column;align-items:flex-start;gap:4px;text-align:right}
+.pgo[disabled]{opacity:1;background:linear-gradient(180deg,#4b3a1e,#2f2411);color:#d3bd93;border:1px solid #6b5527;box-shadow:none;cursor:not-allowed}
+#currScreen .pgo.buyall[disabled]{opacity:1;background:linear-gradient(180deg,#4b3a1e,#2f2411);color:#d3bd93;border:1px solid #6b5527;box-shadow:none}
+.btn[disabled],.mbtn[disabled],.ygobtn[disabled]{opacity:1;background:linear-gradient(180deg,#4b3a1e,#2f2411);color:#d3bd93;border:1px solid #6b5527;box-shadow:none;cursor:not-allowed}
+.whynot{display:block;text-align:center;font-size:11px;line-height:1.55;color:#e8d29a;margin:6px 0 9px;font-weight:700}
+#infoSheet #infClose{background:transparent;border:1px solid #6b5527;color:#d3bd93;box-shadow:none}
 .btsbt i{background:linear-gradient(90deg,#7a2b2b,#d94b4b)}
 #bzList .edrow .en{white-space:nowrap;font-size:13.5px;line-height:1.3}
 #bzList .edrow .et{white-space:normal;font-size:11.5px;line-height:1.55;color:var(--muted)}
