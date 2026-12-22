@@ -107,3 +107,16 @@
 .lb-empty span{font-size:10px;color:var(--muted-2);font-weight:400;line-height:1.75}
 .lb-lock{width:18px;height:14px;position:relative;border:2px solid var(--frame);border-radius:3px;background:var(--ink-5);margin-bottom:6px}
 .lb-lock::before{content:"";position:absolute;left:3px;right:3px;top:-8px;height:8px;border:2px solid var(--frame);border-bottom:0;border-radius:5px 5px 0 0}
+/* ===== كارت الكتاب: شارة PDF + سطر الخصائص، وشارة مستوى الوثيقة ===== */
+.pbook .pb-pdf{font-size:7.6px;font-weight:700;letter-spacing:.6px;color:#0b0805;background:#f3d98b;
+  border-radius:2px;padding:0 5px;line-height:1.6;display:inline-block}
+.pbook .pb-spec{display:flex;flex-direction:column;align-items:center;gap:1px;max-width:100%;text-align:center;
+  color:#f6e8c9;opacity:.92;line-height:1.3}
+.pbook .pb-spec b{font-size:9.4px;font-weight:700}
+.pbook .pb-spec i{font-style:normal;font-size:8.8px;opacity:.96}
+.pbook.has-spec .pb-cover{gap:5px;padding:9px 5px 17px}
+.pbook.has-spec .pb-ico svg{width:38px;height:38px}
+.mt .mt-lv{display:inline-block;margin-inline-start:5px;font-size:9.6px;font-weight:700;color:#ffe9a8;
+  background:#00000059;border:1px solid var(--line);border-radius:3px;padding:0 4px;line-height:1.6}
+/* ===== شاشة الحقيبة: اللوحة تقف عند آخر محتوى بدل ما تتمدد لآخر الشاشة ===== */
+#bagScreen .scroll{flex:0 1 auto;min-height:0}
