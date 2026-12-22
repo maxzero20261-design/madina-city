@@ -2,10 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e0b07">
 <title>مدينة العلم — النسخة اللي بتتلعب</title>
 <link rel="stylesheet" href="assets/app.css">
+<link rel="icon" href="data:,">
 
 </head>
 <body data-screen="city">
@@ -14,12 +15,12 @@
     <button class="menubtn" id="menuBtn" aria-label="الإعدادات والبيانات" title="الإعدادات والبيانات"><i></i><i></i><i></i></button>
     <div class="vital blood" id="hpBar" title="التركيز — نسبة مئوية ٠٪ لـ ١٠٠٪">
       <canvas class="v-ico" id="hpIco"></canvas>
-      <span class="v-val" id="hpVal">١٠٠٪</span>
+      <span class="v-val" id="hpVal">—</span>
       <span class="v-track"><i id="hpFill" style="width:100%"></i></span>
     </div>
     <div class="vital energy" id="enBar" title="طاقة">
       <canvas class="v-ico" id="enIco"></canvas>
-      <span class="v-val" id="enVal">٦/١٠</span>
+      <span class="v-val" id="enVal">—</span>
       <span class="v-next" id="enNext">+١</span>
       <span class="v-track"><i id="enFill" style="width:60%"></i></span>
     </div>
@@ -69,21 +70,21 @@
 <!-- ==================== ٣. شاشة العالم ==================== -->
 <div id="worldScreen" class="screen">
   <div class="mtop">
-    <div class="mtitle" id="wTitle">دمشق<small>عالم المدينة</small></div>
+    <div class="mtitle" id="wTitle">—</div>
   </div>
   <div class="scroll" id="wScroll">
     <div class="panel scholar">
       <canvas id="scholarAv" width="24" height="24"></canvas>
       <div class="sinfo">
-        <div class="sname" id="wScholar">عالم المدينة</div>
-        <div class="srole" id="wRole">عالم مدينة دمشق</div>
+        <div class="sname" id="wScholar">—</div>
+        <div class="srole" id="wRole">—</div>
       </div>
-      <span class="st" id="wState" style="font-size:9px;padding:2px 7px;border-radius:7px;border:1px solid #8a5a22;color:#c98a4b;font-weight:400">مقفولة</span>
+      <span class="st" id="wState" style="font-size:9px;padding:2px 7px;border-radius:7px;border:1px solid #8a5a22;color:#c98a4b;font-weight:400">—</span>
     </div>
     <div class="panel" id="wReqs">
-      <div class="row"><span class="hlabel">وثائقه المطلوبة</span><span class="counter" id="wDocs">٠ وثائق</span></div>
+      <div class="row"><span class="hlabel">وثائقه المطلوبة</span><span class="counter" id="wDocs">—</span></div>
       <div class="pips" id="wPips" style="margin-top:5px"></div>
-      <div class="row" style="margin-top:7px"><span class="hlabel">عدّاد الإجابات</span><span class="counter" id="wCounter">٠ من ٠</span></div>
+      <div class="row" style="margin-top:7px"><span class="hlabel">عدّاد الإجابات</span><span class="counter" id="wCounter">—</span></div>
     </div>
     <div id="wQArea"></div>
     <div id="wAction"><button class="btn block" id="worldBtn" hidden>سافر</button></div>
@@ -102,7 +103,7 @@
     <div class="doc-title" id="docTitle">—</div>
     <div class="doc-body" id="docBody"></div>
     <div class="doc-foot">
-      <span class="cost-note" id="docCost">فتح الوثيقة: −١٠٪ من دمك (أول مرة بس)</span>
+      <span class="cost-note" id="docCost">فتح الوثيقة مجاني — مفيش دم ومفيش طاقة على الأسئلة</span>
       <button class="btn" id="docStart">ابدأ الأسئلة</button>
     </div>
   </div>
@@ -161,7 +162,7 @@
 <div id="bagScreen" class="screen">
   <div class="mtop banner">
     <div class="mtitle">الحقيبة<div class="cntrow" id="bagCount"><span class="cnt c-cards off"><i>مفيش كروت</i></span><span class="cnt c-docs off"><i>مفيش وثائق</i></span></div></div>
-    <span class="tasks" style="border:none;background:none;padding:0"><span class="att" id="bagGold">ذهب <b>٠</b></span></span>
+    <span class="tasks" style="border:none;background:none;padding:0"><span class="att" id="bagGold">ذهب <b>—</b></span></span>
   </div>
   <div class="scroll" id="bagScroll" style="padding-top:6px">
     <div class="tabs">
@@ -191,11 +192,11 @@
     <div class="mstats">
         <div class="mpanel">
           <div class="row2"><span>المدينة الحالية</span></div>
-          <div class="big" id="mCurrent">القاهرة</div>
-          <div class="sub" id="mCurrentSub">الوثائق معاك: ٠ · الطاقة: ٣</div>
+          <div class="big" id="mCurrent">—</div>
+          <div class="sub" id="mCurrentSub">—</div>
         </div>
         <div class="mpanel">
-          <div class="row2"><span>المدن المفتوحة</span><b style="color:#f6dfa4" id="mOpen">١ من ٩</b></div>
+          <div class="row2"><span>المدن المفتوحة</span><b style="color:#f6dfa4" id="mOpen">—</b></div>
           <div class="prog"><i id="mProg" style="width:11%"></i></div>
           <div class="sub" id="mOpenSub">المدينة الأم مفتوحة — الباقي بيتفتح بالوثائق</div>
         </div>
@@ -215,13 +216,13 @@
 
       <div class="mcard" id="mcard">
         <div class="h">
-          <div class="nm" id="mcName">القاهرة<small id="mcScholar">المدينة الأم</small></div>
-          <span class="st" id="mcState">مفتوحة</span>
+          <div class="nm" id="mcName">—</div>
+          <span class="st" id="mcState">—</span>
         </div>
         <div class="lines">
-          <div class="ln"><span>الوثائق المطلوبة</span><b id="mcNeed">٠</b></div>
-          <div class="ln"><span>معاك</span><b id="mcHave">٠ من ٠</b></div>
-          <div class="ln"><span>السفر</span><b id="mcCost">٢ طاقة</b></div>
+          <div class="ln"><span>الوثائق المطلوبة</span><b id="mcNeed">—</b></div>
+          <div class="ln"><span>معاك</span><b id="mcHave">—</b></div>
+          <div class="ln"><span>السفر</span><b id="mcCost">—</b></div>
           <div class="ln"><span>الوثائق</span><span class="pips" id="mcPips"></span></div>
         </div>
         <button class="btn" id="mcBtn">أنت هنا</button>
@@ -254,7 +255,7 @@
 <div id="marketScreen" class="screen">
   <div class="mtop banner">
     <div class="mtitle">السوق<small id="mkSub">الموارد · الكتب · المزاد</small></div>
-    <span class="tasks" style="border:none;background:none;padding:0"><span class="att" id="mktGold">ذهب <b>٠</b></span></span>
+    <span class="tasks" style="border:none;background:none;padding:0"><span class="att" id="mktGold">ذهب <b>—</b></span></span>
   </div>
   <div class="mtabs" id="mkTabs"></div>
   <div class="scroll" id="mktScroll"></div>
@@ -279,7 +280,7 @@
   </button>
   <button class="nav" id="navBag" data-screen="bag" aria-label="الحقيبة">
     <img class="nico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACgklEQVR4nO1XQWgTQRR9ikgQxEMh0ggioqWHUCS0qd5EiohBKopHD6XiybMiCl4EURAvBfHkoafiRRFFrIhQaW0SitWkbWIVbE3SaCMpsaXIzh8Pm91ms3+cWWm96IOFyd//33/z/84fAvzHv45Npo7RcEgGJc98XdXybwlCeKuvy9j34v2UkZ9WQOPOBRGmCzUt6eTnqhurq4K2RNFwSF4/GwMAzBT1yR20R7bj6uCEtg1GLZAkPcnfzS2xfh27d7jrodF5I6FGAgQRSEo3efbTIut3Oh5BrvQDAFz/dRFAJEFkE8o6cXNpo+GQ5Px08PWnM7It8HELinRxxc3LVuDpjcSGJT9++YnnNytACInUbAX74oe1hLPJV8bJR6bKPhsvoN5Lkz46PTcBR8cKICFARMiNvTQmNwERmQmwpIRQ7P7mg3FtoktnunkBjE3xDQhWrYPUox7lu67eF8pYaVoBEvL3vbUEJiarPvPzZMWOV8QafwOC9AJI+Hfj7FwVy01HZQtGZ74BAA62tXAOECR8ZllP3NyCN/kKK0gpoO/2iLs+37MX94Y/AgC697e4AtgKyLUKjH9YS5rMlMwFrFqEa6fakVtYxsNkAf13Xrvvzh3ZAwCQlsBw6ruSdCy/iHR2wWM7Gd+F919qyM5VPXbfXRANh+SV3jbkyyse++N00V5stZSJXfy093WiM+IxZwo1TM8veS6yzVy8cwoan0SsFYlYq03e8Az0H/LZHN9mDu7b5AcRCQjFWT52YKe7fva2jAt3Uz67KtZ4EgrdHKjjaEe4gVzvbzwHLJIQAS4ZUxjPAdKM4j+FZDbFV0BITJWW110AB/YYbnRSk39Mfw2/AKscckRAi5XvAAAAAElFTkSuQmCC" alt="" aria-hidden="true">
-    الحقيبة<span class="nbadge" id="bagDot">٠</span>
+    الحقيبة<span class="nbadge" id="bagDot">—</span>
   </button>
   <button class="nav fab" id="navSeven" data-screen="tahaddi" aria-label="تحدي">
     <img class="nico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEKUlEQVR4nO2UXUyTVxjHfyVoGMYty5xLFkOiGNgkUETFaLIsS4yLCctiZrJ4uWy6bLe7WOJilsWpQ2KmV17s48Iw9QIHKOPLFii8La1UpBDYSvgagS2ZUj5CocB73ncX5RzelpaWfVxtzxU87//rPOc5hf/rv162VIA9eUWm/HtksDclfrOchB+tAgDDwQC5+fa0BCXXykk3TIyItR73j5imaZp78orM+HDxPMmVHFnJeBnJxGR6f98QuhD4+4YYDgZShh8OBmI4lyqur5tEygByVLn5dg4W7kUIgRCCi+Vfq5PGc6w9iW+qv893334fo5lWgHiCFHzj2JtqClZD6717Hg0ovGEYG5pDilcghQeDATwP+1T/aGkheXFjjce0PGjk5s3KvxfAGmIgGKCzc20Hjhyxs281RPy3VkcTlZU/pDSHDa5AlhTYl2/n0GG7Gq+mdQPQ+3MATetWfWdzQ9rmaQWwChW9audAaQm6EJx9/z0AVnTQhUAXAueDRm7dup22edoBrIK6Dh+f/QAA3+MAHs27qaWLr8x0gbIO74/eu7urh063W/U72pzcrbq7WbnNBwBwdfrxejrU/5qrheofq/+KVPpXIMup+fB1amrs7a0OZe7UfP9eAPkcdV1X5h1tTmpragG4XHGVa1e+jMH+YwGkYJ3DxUOvW229WF26C19dQReC0qOvUedwbSpEygBSqKbRid/nUad3t7dSX/cTAIXFB1Tf7/NQ0+hMO8S651K8a6sizWW/AkBVXTOB7i6F8Xk6aG5sjOHFY+wlhzhVdhyAZxd+Uf2eieUYz4QTcF0rUMQ7NfV0d6299U7NpcxHBntt8s2fKjtOQdF+hevu8nKnpl6ZS80NJyBPvxBZy5WdFb3njy7dpsvrpsXhUOZWrhx3ZdU9+noecePcaZJpWacQM4GFSIYinCx+EYDm8jwAbpw7jbnBL53sCV0oc8mVWlb9dRPI25FlArxtj4I9o3M8mVsCwHV1Nyc+G1ak+HuUZd2fhou5vP7JKFZNgNrAEwAGn0ZsADZpDFBWtIPfZpcV+OXntlLX+5TyMzs5uPcZAN76fDRhCGl+/4vdAPiHFvn0mz+SasrKBDhR8AIAE9NL6sP4dISxqUUAhDDwBcMAVJ/P4eSF8UQDoPp8jsLJEsJkbGqRnOezlIf0a+ifiu6AYZpMzi5hmCaGafJrKEJofoXQ/AoAWn8YQxgYwuD6vamE5gCGLhRO6w8rk9D8Ci9t36L0J2eX8I7NAatL2DQQYue2TMZDEcZDEabDUePsLIPsLIO2QBh7zha0gTBtgXASe3jn8mQMTvI38siQy2CYJjMLOjMLOhBdkp6JZZu863crfufDY9uBxEsoe7ouaO9bVL2eiWWb9HAEZ5hZ0CnZtU152GDtBchmotNZNzydV5AME+/1J92x2qRj7e26AAAAAElFTkSuQmCC" alt="" aria-hidden="true">
@@ -296,25 +297,9 @@
 </div>
 
 <!-- ==================== الإعدادات والبيانات ==================== -->
-<!-- ==================== معركة الوحش ==================== -->
-<div class="sheet" id="btSheet">
-  <div class="box">
-    <div class="doc-head"><span class="doc-kind">معركة</span><span class="doc-lesson" id="btFrom"></span></div>
-    <div class="doc-title" id="btName">—</div>
-    <div class="btbars">
-      <div class="btbar"><i id="btHp" style="width:100%"></i></div>
-      <div class="btbar php"><i id="btPhp" style="width:100%"></i></div>
-    </div>
-    <div class="btq" id="btQ">—</div>
-    <div id="btOpts"></div>
-    <div class="feedback" id="btFb"></div>
-    <button class="btn ghost block" id="btCloseX" style="margin-top:8px">انسحاب</button>
-  </div>
-</div>
-
 <div class="sheet" id="loginSheet">
   <div class="box">
-    <div class="doc-head"><span class="doc-kind">دخول الطالب</span><span class="doc-lesson" id="loginSub">كود من معلمك</span></div>
+    <div class="doc-head"><span class="doc-kind">دخول الطالب</span><span class="doc-lesson" id="loginSub">الكود اللي معلمك ادّاهولك</span></div>
     <div class="doc-title">اكتب كود الطالب</div>
     <div class="login-note">الكود بتاخده من معلمك. اللعبة شغالة عادي من غيره، والدخول بيخلي تقدمك يوصل لمعلمك.</div>
     <input class="login-input" id="loginCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD2345" maxlength="16">
@@ -326,7 +311,7 @@
 
 <div class="sheet" id="menuSheet">
   <div class="box">
-    <div class="doc-head"><span class="doc-kind">الإعدادات والبيانات</span><span class="doc-lesson" id="menuVer">النسخة ١٤</span></div>
+    <div class="doc-head"><span class="doc-kind">الإعدادات والبيانات</span><span class="doc-lesson" id="menuVer">—</span></div>
     <div class="panel" style="margin-top:8px">
       <div class="row"><span class="hlabel">إعدادات اللعبة</span></div>
       <button class="setrow" id="setMotion"><span>تقليل الحركة</span><i class="sw" id="swMotion"></i></button>
@@ -337,7 +322,7 @@
       <div id="dataInfo" style="font-size:10.6px;color:#a9977a;font-weight:400;line-height:1.8;margin-top:4px">—</div>
       <button class="btn block" id="dataReset" style="margin-top:7px;background:linear-gradient(#7a2a1c,#5a1d12);border-color:#a5442e">تصفير اللعبة</button>
     </div>
-    <button class="btn ghost block" id="menuLogin" style="margin-top:9px">دخول الطالب بكود المعلم</button>
+    <button class="btn ghost block" id="menuLogin" style="margin-top:9px">دخول الطالب بكوده</button>
     <button class="btn ghost block" id="menuRefresh" style="margin-top:9px">تحديث المحتوى</button>
     <button class="btn ghost block" id="menuHelp" style="margin-top:9px">شرح اللعبة</button>
     <button class="btn block" id="menuClose" style="margin-top:9px">تم</button>
@@ -392,7 +377,7 @@
 <div class="stampwrap" id="stampwrap"><div class="stamp"><span id="stampMain">تمّ الختم</span><small id="stampSub">مدينة العلم</small></div></div>
 <div id="toasts"></div>
 
-<script id="gameContent" type="application/json">></script>
+<script id="gameContent" type="application/json"></script>
 <script src="assets/content.js"></script>
 <script src="assets/app1.js"></script>
 
@@ -422,5 +407,5 @@
 
 
 
-</body>>
+</body>
 </html>
