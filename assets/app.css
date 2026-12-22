@@ -16,7 +16,8 @@
 .pbook .pb-ico svg{width:44px;height:44px;display:block}
 .pbook .pb-name{font-size:13px;font-weight:700;line-height:1.25;color:#f6e8c9;text-align:center;
   max-height:2.5em;overflow:hidden;text-shadow:0 1px 0 #00000080;word-break:break-word}
-.pbook .pb-price{position:absolute;bottom:4px;left:0;right:0;margin:0 auto;width:max-content;max-width:92%;
+.pbook .pbwrap{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pb-price{position:static;align-self:center;margin:0;width:max-content;max-width:100%;
   font-size:9px;font-weight:700;color:#0b0805;background:#f3d98b;border-radius:2px;padding:0 5px;
   line-height:1.55;white-space:nowrap;overflow:hidden}
 .pbook .pb-price.own{background:#8ef08e}
