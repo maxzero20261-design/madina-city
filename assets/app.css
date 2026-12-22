@@ -154,3 +154,4 @@
 .qrfrm i:nth-child(2){top:-2px;left:-2px;border-right:0;border-bottom:0;border-top-left-radius:9px}
 .qrfrm i:nth-child(3){bottom:-2px;right:-2px;border-left:0;border-top:0;border-bottom-right-radius:9px}
 .qrfrm i:nth-child(4){bottom:-2px;left:-2px;border-right:0;border-top:0;border-bottom-left-radius:9px}
+@media(max-width:400px){.doc-foot{flex-direction:column;align-items:stretch;gap:8px}.doc-foot .cost-note{text-align:center;order:2}.doc-foot .btn{order:1;width:100%}}
