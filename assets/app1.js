@@ -368,66 +368,64 @@ function v(){var e=c("loginGo"),t=c("loginClose"),n=c("loginCode"),a=c("avLogin"
     return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"},body:JSON.stringify(body)})
       .then(function(r){return r.json().catch(function(){return null})});
   }
-  function box(){ return document.getElementById("mDevBox"); }
-  function msg(t){
-    try{ var m=document.querySelector("#loginMsg"); if(m){ m.textContent=t; m.className="login-msg bad"; } }catch(x){}
-    try{ if(typeof toast==="function") toast(t); }catch(x){}
+  function setMsg(t){
+    try{ var m=document.getElementById("mDevMsg"); if(m) m.textContent=t; }catch(e){}
   }
   function show(code, canTransfer){
-    var sheet=document.querySelector("#loginSheet");
-    if(sheet){ sheet.hidden=false; sheet.classList.add("open"); }
-    var m=document.querySelector("#loginMsg");
-    var host=(m&&m.parentNode)||sheet; if(!host) return;
-    var old=box(); if(old) old.remove();
-    var w=document.createElement("div"); w.id="mDevBox";
-    w.style.cssText="margin-top:10px;padding:12px;border:1px solid rgba(212,175,55,.55);border-radius:12px;text-align:right;direction:rtl;color:#f3ead6";
+    var old=document.getElementById("mDevWrap"); if(old) old.remove();
+    var w=document.createElement("div"); w.id="mDevWrap";
+    w.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(8,8,8,.92);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl";
+    var card=document.createElement("div");
+    card.style.cssText="max-width:400px;width:100%;background:#151515;border:1px solid rgba(212,175,55,.55);border-radius:16px;padding:18px;color:#f3ead6;text-align:right";
+    var h=document.createElement("div"); h.textContent="الكود ده متسجل على جهاز تاني";
+    h.style.cssText="font-weight:700;font-size:18px;margin-bottom:8px"; card.appendChild(h);
+    var t1=document.createElement("div"); t1.textContent="لو غيّرت الموبايل، كلّم معلمك يحرّر الجهاز.";
+    t1.style.cssText="font-size:14px;line-height:1.7;opacity:.9;margin-bottom:10px"; card.appendChild(t1);
+    var m=document.createElement("div"); m.id="mDevMsg";
+    m.style.cssText="font-size:13px;color:#ffb4a2;min-height:18px;margin-bottom:8px"; card.appendChild(m);
     if(!canTransfer){
-      var p=document.createElement("div");
-      p.textContent="مفيش رقم مسجل للطالب ده. كلّم معلمك يحرّر الجهاز.";
-      w.appendChild(p);
+      var p=document.createElement("div"); p.textContent="مفيش رقم مسجل للطالب ده. كلّم معلمك يحرّر الجهاز.";
+      p.style.cssText="font-size:14px;line-height:1.7"; card.appendChild(p);
     } else {
-      var t=document.createElement("div");
-      t.textContent="لو الموبايل اتغيّر، أكّد برقم موبايل ولي الأمر المسجل عند معلمك.";
-      w.appendChild(t);
-      var i=document.createElement("input"); i.type="tel"; i.id="mDevPhone"; i.inputMode="numeric";
-      i.placeholder="رقم موبايل ولي الأمر";
-      i.style.cssText="width:100%;margin:8px 0;padding:10px;border-radius:10px;border:1px solid #b99b45;background:#1b1b1b;color:#fff;font-size:16px;box-sizing:border-box";
-      w.appendChild(i);
+      var t2=document.createElement("div"); t2.textContent="أو أكّد برقم موبايل ولي الأمر المسجل عند معلمك، والكود ينتقل على الجهاز الجديد.";
+      t2.style.cssText="font-size:14px;line-height:1.7;opacity:.9;margin-bottom:8px"; card.appendChild(t2);
+      var i=document.createElement("input"); i.type="tel"; i.id="mDevPhone"; i.inputMode="numeric"; i.placeholder="رقم موبايل ولي الأمر";
+      i.style.cssText="width:100%;margin-bottom:10px;padding:12px;border-radius:10px;border:1px solid #b99b45;background:#1b1b1b;color:#fff;font-size:16px;box-sizing:border-box";
+      card.appendChild(i);
       var b=document.createElement("button"); b.type="button"; b.textContent="تأكيد برقم الموبايل";
       b.style.cssText="width:100%;padding:12px;border-radius:10px;border:0;background:#d4af37;color:#111;font-weight:700;font-size:16px";
       b.onclick=function(){ send(code, i.value, b); };
-      w.appendChild(b);
+      card.appendChild(b);
     }
-    host.appendChild(w);
+    w.appendChild(card);
+    document.body.appendChild(w);
   }
   function send(code, phone, b){
     var A=window.MADINA_STUDENT, a=A&&A.get?A.get():null, dev=(a&&a.device)||"";
-    if(!phone || String(phone).replace(/[^0-9]/g,"").length<10){ msg("اكتب رقم الموبايل كامل."); return; }
+    if(!phone || String(phone).replace(/[^0-9]/g,"").length<10){ setMsg("اكتب رقم الموبايل كامل."); return; }
     b.disabled=true; b.textContent="بنتأكد…";
     post("student_transfer_device",{p_code:code,p_phone:String(phone),p_device_id:dev}).then(function(j){
       j=j||{};
       if(j.ok&&j.token){
         A.save({code:code,token:j.token,name:(j.student&&j.student.name)||"",at:new Date().toISOString(),device:dev});
-        var bx=box(); if(bx) bx.remove();
-        try{ if(typeof toast==="function") toast("تم تأكيد الجهاز الجديد. أهلاً بيك."); }catch(x){}
-        try{ var s=document.querySelector("#loginSheet"); if(s){ s.hidden=true; s.classList.remove("open"); } }catch(x){}
-        setTimeout(function(){ try{ if(A&&A.refresh) A.refresh(); }catch(x){} },300);
+        setMsg("تم تأكيد الجهاز الجديد. جاري فتح اللعبة…");
+        setTimeout(function(){ location.reload(); },900);
         return;
       }
       var e=String(j.error||"").toLowerCase();
       b.disabled=false; b.textContent="تأكيد برقم الموبايل";
-      msg(e.indexOf("no_phone")>=0 ? "مفيش رقم مسجل للطالب ده. كلّم معلمك يحرّر الجهاز."
+      setMsg(e.indexOf("no_phone")>=0 ? "مفيش رقم مسجل للطالب ده. كلّم معلمك يحرّر الجهاز."
         : e.indexOf("too_many")>=0 ? "جربت ٣ مرات النهارده. جرّب تاني بكرة، أو كلّم معلمك يحرّر الجهاز."
         : e.indexOf("phone_mismatch")>=0 ? "الرقم مش مطابق للرقم المسجل عند معلمك. جرب تاني أو كلّم معلمك."
         : "مش قادرين نأكد الجهاز دلوقتي. جرب تاني بعد شوية.");
-    }).catch(function(){ b.disabled=false; b.textContent="تأكيد برقم الموبايل"; msg("مفيش اتصال بالإنترنت. جرب تاني."); });
+    }).catch(function(){ b.disabled=false; b.textContent="تأكيد برقم الموبايل"; setMsg("مفيش اتصال بالإنترنت. جرب تاني."); });
   }
   function askPhone(){
     if(document.getElementById("mPhoneWrap")) return;
     var A=window.MADINA_STUDENT, a=A&&A.get?A.get():null;
     if(!a||!a.token) return;
     var w=document.createElement("div"); w.id="mPhoneWrap";
-    w.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(8,8,8,.86);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl";
+    w.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(8,8,8,.92);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl";
     var card=document.createElement("div");
     card.style.cssText="max-width:380px;width:100%;background:#151515;border:1px solid rgba(212,175,55,.55);border-radius:16px;padding:18px;color:#f3ead6;text-align:right";
     var h=document.createElement("div"); h.textContent="رقم موبايلك"; h.style.cssText="font-weight:700;font-size:19px;margin-bottom:8px"; card.appendChild(h);
@@ -446,7 +444,7 @@ function v(){var e=c("loginGo"),t=c("loginClose"),n=c("loginCode"),a=c("avLogin"
       b.disabled=true; b.textContent="بنحفظ…";
       post("student_set_phone",{p_token:a.token,p_phone:v,p_device_id:a.device}).then(function(j){
         j=j||{};
-        if(j.ok){ var x=document.getElementById("mPhoneWrap"); if(x) x.remove(); try{ if(typeof toast==="function") toast("تم حفظ رقمك. يلا نلعب."); }catch(e){} return; }
+        if(j.ok){ var x=document.getElementById("mPhoneWrap"); if(x) x.remove(); return; }
         b.disabled=false; b.textContent="حفظ وابدأ";
         var e=String(j.error||"").toLowerCase();
         m.textContent = e.indexOf("bad_phone")>=0 ? "الرقم قصير. اكتبه كامل."
@@ -473,10 +471,7 @@ function v(){var e=c("loginGo"),t=c("loginClose"),n=c("loginCode"),a=c("avLogin"
       if(String(j.error||"").toLowerCase().indexOf("device_taken")>=0){
         var code=a.code, canT=!!j.can_transfer;
         A.logout();
-        setTimeout(function(){
-          msg("الكود ده متسجل على جهاز تاني. لو غيّرت الموبايل، كلّم معلمك يحرّر الجهاز.");
-          show(code, canT);
-        },700);
+        setTimeout(function(){ show(code, canT); },500);
       }
     }).catch(function(){});
   }catch(e){}
