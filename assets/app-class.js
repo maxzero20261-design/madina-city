@@ -289,6 +289,10 @@
     var btns = $("#clsHbtns");
     if (!btns) return;
     btns.innerHTML = "";
+    try {
+      if (mode === "host" && window.MadinaClassBooks && window.MadinaClassBooks.hostPanel)
+        window.MadinaClassBooks.hostPanel(root);
+    } catch (e) {}
     if (mode === "host") {
       var b1 = el("button", "cls-btn ghost", "شاشة العرض");
       b1.onclick = openDisplay;

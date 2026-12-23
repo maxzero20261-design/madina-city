@@ -480,3 +480,26 @@
 @media (min-width: 1500px) {
   .cls-q-text { font-size: clamp(26px, 2.4vw, 54px); }
 }
+
+/* ===== كتب الفصل (app-classbooks.js) ===== */
+.cb-panel {
+  margin: 8px 10px 10px;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--frame, #6f5520);
+  border-radius: 12px;
+  background: var(--grad-panel, linear-gradient(#191208, #120d08));
+  color: var(--sand, #d9c49a);
+  font-family: var(--ui-font, sans-serif);
+}
+.cb-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1px solid var(--shade-15, #ffffff1f); }
+.cb-head b { font-size: 12.5px; color: var(--gold-soft, #f6dfa4); }
+.cb-hint { font-size: 10px; color: var(--muted, #8d7c5f); }
+.cb-body { max-height: 34dvh; overflow: auto; padding-top: 6px; }
+.cb-note { font-size: 10.5px; color: var(--muted, #8d7c5f); padding: 8px 2px; line-height: 1.7; }
+.cb-group { margin-bottom: 8px; }
+.cb-tab { font-size: 10.5px; font-weight: 700; color: var(--gold, #c9a227); margin: 4px 0; }
+.cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px; }
+.cb-item { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line, #4a3a1c); background: var(--ink-2, #171009); font-size: 10.5px; cursor: pointer; }
+.cb-item.on { border-color: var(--gold, #c9a227); background: #2a1f12; }
+.cb-item input { accent-color: var(--gold, #c9a227); }
+.cb-foot { display: flex; justify-content: flex-end; padding-top: 6px; }

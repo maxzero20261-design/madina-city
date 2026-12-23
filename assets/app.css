@@ -289,3 +289,21 @@ canvas.pix,img.pix,.spr{image-rendering:pixelated;image-rendering:crisp-edges}
   .dy-fab{left:max(18px,calc((100% - 1240px)/2))!important;right:auto!important}
   .tb-chips{max-width:none!important}
 }
+
+/* ===== شارة «مطلوب من معلمك» على كارت الكتاب ===== */
+.pb-cover .cb-badge,
+.cb-badge {
+  position: absolute;
+  inset-inline-start: 3px;
+  bottom: 3px;
+  z-index: 3;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font: 700 8.5px/1.5 var(--ui-font);
+  color: #2a1606;
+  background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+  border: 1px solid #fff2cd;
+  box-shadow: 0 1px 4px #0009;
+  white-space: nowrap;
+  pointer-events: none;
+}
