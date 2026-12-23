@@ -84,7 +84,11 @@
     var gap = Number(me.gap) || 0;
     var head, main, sub;
     head = ar(d.prize_gold) + " ذهب للفايز";
-    if (rank === 1) {
+    var zero = !Number(me.points) && !Number(me.above_points);
+    if (zero) {
+      main = "مسابقة الأسبوع لسه ما بدأتش";
+      sub = "أول ما طلبة فصلك يجاوبوا صح، فصلك يطلع في الترتيب";
+    } else if (rank === 1) {
       main = "فصلك الأول في المدرسة 🏆";
       sub = "فصلك عامل " + ar(me.points) + " نقطة الأسبوع ده";
     } else {
@@ -167,14 +171,19 @@
     sub.textContent = "أسبوع " + fmtDay(wk.start) + " — " + fmtDay(wk.end) + " · النقاط = ٥ لكل إجابة صح";
     box.appendChild(sub);
 
+    var zeroAll = !Number(me.points) && !Number(me.above_points);
     var big = document.createElement("div"); big.className = "wk-big";
-    big.textContent = (Number(me.rank) === 1 ? "فصلك الأول" : "فصلك في المركز " + ar(me.rank || "—"));
+    big.textContent = zeroAll
+      ? "لسه مفيش نقاط الأسبوع ده"
+      : (Number(me.rank) === 1 ? "فصلك الأول" : "فصلك في المركز " + ar(me.rank || "—"));
     box.appendChild(big);
 
     var gapTxt = document.createElement("div"); gapTxt.className = "wk-note";
-    gapTxt.textContent = Number(me.rank) === 1
-      ? "إنتوا الأول — حافظوا على الفرق"
-      : "ناقصكم " + ar(me.gap || 0) + " نقطة تعدّوا " + (me.above_name || "اللي فوقكم");
+    gapTxt.textContent = zeroAll
+      ? "الترتيب بيتحرك بأول إجابة صح من طلبة الفصول"
+      : (Number(me.rank) === 1
+          ? "إنتوا الأول — حافظوا على الفرق"
+          : "ناقصكم " + ar(me.gap || 0) + " نقطة تعدّوا " + (me.above_name || "اللي فوقكم"));
     box.appendChild(gapTxt);
 
     var list = document.createElement("div"); list.className = "wk-list";
