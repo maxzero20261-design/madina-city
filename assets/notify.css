@@ -1,80 +1,171 @@
-/* مدينة العلم — جرس الإشعارات (شريط علوي + شيت) */
+/* مدينة العلم — شيت الإشعارات
+   زر الجرس نفسه وتنسيقه بقوا في assets/shell.css (ملك الشريط العلوي).
+   الملف ده فيه الشيت بس. */
 
-/* الجرس جوه هيدر اللعبة جنب الأفاتار */
-#topbar{position:relative}
-/* الطاقة والدم فوق بعض في نفس خانة الشبكة (من غير تغيير DOM) */
-#topbar .tb-row #hpBar,
-#topbar .tb-row #enBar{grid-column:1;grid-row:1;width:100%;height:22px;min-height:0}
-#topbar .tb-row #enBar{align-self:start;margin-top:2px}
-#topbar .tb-row #hpBar{align-self:end;margin-bottom:2px}
-#topbar .tb-row #hpBar .v-ico,
-#topbar .tb-row #enBar .v-ico{width:14px;height:14px}
-#topbar .tb-row #hpBar .v-val,
-#topbar .tb-row #enBar .v-val{font-size:11px}
-#topbar .tb-row #hpBar .v-track,
-#topbar .tb-row #enBar .v-track{height:4px}
-#topbar .tb-chips{grid-template-columns:repeat(8,minmax(0,1fr))}
-#ntfBell{
-  position:relative;z-index:6;
-  width:100%;height:100%;min-height:24px;padding:0;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--ink-2,#171009);border:1px solid var(--line,#4a3a1c);
-  border-radius:7px;color:var(--gold-soft,#f6dfa4);cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
+.ntf-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: none;
 }
-#ntfBell svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#ntfBell:active{transform:scale(.96)}
-#ntfBell .ntf-badge{
-  position:absolute;top:-5px;left:-5px;min-width:15px;height:15px;padding:0 3px;
-  display:none;align-items:center;justify-content:center;
-  background:var(--red,#c0392b);color:#fff;border-radius:9px;
-  font:700 9px/1 var(--ui-font,sans-serif);box-shadow:0 1px 4px #0009;
+.ntf-wrap.on {
+  display: block;
 }
-#ntfBell.has .ntf-badge{display:flex}
+.ntf-bd {
+  position: absolute;
+  inset: 0;
+  background: #000000a6;
+}
+.ntf-sheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-height: 72vh;
+  overflow: auto;
+  background: var(--grad-panel, linear-gradient(#191208, #120d08));
+  border: 1px solid var(--frame, #6f5520);
+  border-radius: 14px;
+  box-shadow: 0 -8px 30px #000000b3;
+  padding: 10px 12px 14px;
+  color: var(--sand, #d9c49a);
+  font-family: var(--ui-font, sans-serif);
+  animation: ntfIn 0.18s ease-out;
+}
+@keyframes ntfIn {
+  from {
+    transform: translateY(12px);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.ntf-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 8px;
+  border-bottom: 1px solid var(--shade-15, #ffffff1f);
+}
+.ntf-head b {
+  font-size: 13px;
+  color: var(--gold-soft, #f6dfa4);
+  flex: 1;
+}
+.ntf-head button {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--ink-2, #171009);
+  border: 1px solid var(--line, #4a3a1c);
+  color: var(--sand-soft, #b9a684);
+  font: 600 11px/1 var(--ui-font, sans-serif);
+}
+.ntf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+}
+.ntf-item {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 9px 6px;
+  border-radius: 10px;
+  background: transparent;
+  border: 0;
+  text-align: right;
+  width: 100%;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+}
+.ntf-item:not(.read) {
+  background: #ffffff0d;
+}
+.ntf-ico {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff12;
+  border: 1px solid var(--shade-15, #ffffff1f);
+  color: var(--gold, #c9a227);
+}
+.ntf-ico svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ntf-tx {
+  flex: 1;
+  min-width: 0;
+}
+.ntf-tx b {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--parch, #f6e8c9);
+  line-height: 1.4;
+}
+.ntf-tx small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted, #8d7c5f);
+  margin-top: 2px;
+}
+.ntf-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red, #c0392b);
+  margin-top: 6px;
+  opacity: 0;
+}
+.ntf-item:not(.read) .ntf-dot {
+  opacity: 1;
+}
+.ntf-empty {
+  padding: 26px 10px;
+  text-align: center;
+  color: var(--muted, #8d7c5f);
+  font-size: 12px;
+}
 
-/* الشيت */
-.ntf-wrap{position:fixed;inset:0;z-index:400;display:none}
-.ntf-wrap.on{display:block}
-.ntf-bd{position:absolute;inset:0;background:#000000a6}
-.ntf-sheet{
-  position:absolute;left:8px;right:8px;bottom:8px;max-height:72vh;overflow:auto;
-  background:var(--grad-panel,linear-gradient(#191208,#120d08));
-  border:1px solid var(--frame,#6f5520);border-radius:14px;
-  box-shadow:0 -8px 30px #000000b3;padding:10px 12px 14px;
-  color:var(--sand,#d9c49a);font-family:var(--ui-font,sans-serif);
-  animation:ntfIn .18s ease-out;
-}
-@keyframes ntfIn{from{transform:translateY(12px);opacity:.6}to{transform:none;opacity:1}}
-.ntf-head{display:flex;align-items:center;gap:8px;padding:2px 2px 8px;border-bottom:1px solid var(--shade-15,#ffffff1f)}
-.ntf-head b{font-size:13px;color:var(--gold-soft,#f6dfa4);flex:1}
-.ntf-head button{
-  min-height:32px;padding:0 10px;border-radius:8px;cursor:pointer;
-  background:var(--ink-2,#171009);border:1px solid var(--line,#4a3a1c);
-  color:var(--sand-soft,#b9a684);font:600 11px/1 var(--ui-font,sans-serif);
-}
-.ntf-list{display:flex;flex-direction:column;gap:2px;padding-top:6px}
-.ntf-item{
-  display:flex;gap:9px;align-items:flex-start;padding:9px 6px;border-radius:10px;
-  background:transparent;border:0;text-align:right;width:100%;cursor:pointer;
-  color:inherit;font-family:inherit;
-}
-.ntf-item:not(.read){background:#ffffff0d}
-.ntf-ico{
-  flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
-  background:#ffffff12;border:1px solid var(--shade-15,#ffffff1f);color:var(--gold,#c9a227);
-}
-.ntf-ico svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ntf-tx{flex:1;min-width:0}
-.ntf-tx b{display:block;font-size:12px;font-weight:700;color:var(--parch,#f6e8c9);line-height:1.4}
-.ntf-tx small{display:block;font-size:10.5px;color:var(--muted,#8d7c5f);margin-top:2px}
-.ntf-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--red,#c0392b);margin-top:6px;opacity:0}
-.ntf-item:not(.read) .ntf-dot{opacity:1}
-.ntf-empty{padding:26px 10px;text-align:center;color:var(--muted,#8d7c5f);font-size:12px}
-
-@media (min-width:601px){
-  .ntf-sheet{left:auto;right:auto;bottom:auto;top:64px;left:16px;width:360px;max-height:60vh;border-radius:14px}
+@media (min-width: 601px) {
+  .ntf-sheet {
+    left: 16px;
+    right: auto;
+    bottom: auto;
+    top: 64px;
+    width: 360px;
+    max-height: 60vh;
+    border-radius: 14px;
+  }
 }
 /* الشريط السفلي: الأزرار تملأ خاناتها بالتساوي */
-.navbar{grid-template-columns:repeat(auto-fit,minmax(0,1fr)) !important}
-.navbar .nav{width:auto !important;min-width:0;justify-self:stretch;align-self:stretch}
-.navbar .nav.fab{width:56px !important;justify-self:center}
+.navbar {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important;
+}
+.navbar .nav {
+  width: auto !important;
+  min-width: 0;
+  justify-self: stretch;
+  align-self: stretch;
+}
+.navbar .nav.fab {
+  width: 56px !important;
+  justify-self: center;
+}

@@ -131,11 +131,6 @@
     var st = document.createElement("style");
     st.id = "dyCss";
     st.textContent = [
-      ".dy-fab{position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:var(--rad-20);border:1px solid var(--frame);background:var(--grad-panel);color:var(--parch);font:700 11px var(--ui-font);box-shadow:0 6px 18px rgba(0,0,0,.45)}",
-      ".dy-fab b{color:var(--gold-soft);font-size:12px}",
-      ".dy-fab.done{border-color:var(--green)}",
-      ".dy-fab .dy-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px var(--gold)}",
-      ".dy-fab.done .dy-dot{background:var(--green);box-shadow:0 0 6px var(--green)}",
       ".dy-sheet{position:fixed;inset:0;z-index:120;display:none;background:rgba(6,4,2,.86);padding:10px}",
       ".dy-sheet.on{display:flex;align-items:flex-end;justify-content:center}",
       ".dy-card{width:100%;max-width:420px;max-height:92vh;overflow:auto;background:var(--grad-panel);border:1px solid var(--frame);border-radius:var(--rad-14) var(--rad-14) 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom));color:var(--parch)}",
@@ -420,7 +415,8 @@
     b.dataset.ttab = "daily";
     b.textContent = "تحدي اليوم";
     b.addEventListener("click", function () { setTimeout(renderTabPanel, 0); });
-    tabs.appendChild(b);
+    if (tabs.children.length > 1) tabs.insertBefore(b, tabs.children[1]);
+    else tabs.appendChild(b);
     var p = el("div", "tahpanel");
     p.id = "tahDaily";
     screen.appendChild(p);
@@ -428,26 +424,18 @@
     renderTabPanel();
   }
 
-  /* ---------- الزر العائم ---------- */
-  function fab() {
-    var b = $("#dyFab");
-    if (b) return b;
-    css();
-    b = el("button", "dy-fab");
-    b.id = "dyFab"; b.type = "button";
-    b.innerHTML = '<span class="dy-dot"></span><span>تحدي اليوم</span><b id="dyFabN">٠</b>';
-    b.onclick = open;
-    document.body.appendChild(b);
-    return b;
-  }
-
+  /* ---------- تحديث تاب «تحدي اليوم» (مفيش زر عائم — التاب جوه «تحدي») ---------- */
   function refreshFab() {
-    var b = fab();
     var d = daily();
-    var n = $("#dyFabN");
-    if (n) n.textContent = n2ar(d.streak.n || 0);
-    b.classList.toggle("done", !!d.done);
-    b.title = d.done ? "خلصت تحدي النهارده" : "تحدي اليوم — ٥ أسئلة";
+    var t = document.querySelector('#tahTabs .ttab[data-ttab="daily"]');
+    if (t) {
+      var ready =
+        !d.done &&
+        (windowOpen() ||
+          !!(d.catchup && !d.catchup.done && d.catchup.day === yesterday()));
+      t.classList.toggle("has", !!ready);
+      t.title = d.done ? "خلصت تحدي النهارده" : "تحدي اليوم — ٥ أسئلة";
+    }
     renderTabPanel();
   }
 

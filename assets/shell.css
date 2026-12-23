@@ -1,0 +1,387 @@
+/* ==========================================================================
+   مدينة العلم — قشرة التطبيق
+   الملف ده بيملك الشريط العلوي بالكامل + جرس الإشعارات + شريط تابات «تحدي».
+   كل قواعد الشريط القديمة اتشالت من app.css، فمفيش طبقات فوق بعض.
+
+   ترتيب الشريط في RTL (يمين ← شمال):
+     الدم والطاقة | الأفاتار | الموارد | الجرس
+
+   على ٧٢٠ وفوق: سطر واحد.
+   تحت ٧٢٠ (الموبايل): سطرين — الدم/الطاقة + الأفاتار + الجرس فوق، والموارد تحته
+   بعرض الشريط، عشان ٧ موارد + دم + طاقة + أفاتار + جرس مستحيل في سطر واحد على ٣٦٠.
+   ========================================================================== */
+
+.topbar {
+  --tb-h: 44px;
+  --tb-pad: max(10px, calc((100% - 1240px) / 2));
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 22;
+  /* الشريط بعرض الشاشة كلها — مش بعرض المحتوى المحدود بـ780 */
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  transform: none;
+  box-sizing: border-box;
+  padding: calc(6px + env(safe-area-inset-top)) var(--tb-pad) 6px;
+  background: var(--ink-0);
+  border-bottom: 1px solid var(--ink-8);
+  box-shadow: 0 2px 8px #0009;
+}
+
+.tb-row {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  grid-template-areas: "vitals avatar chips bell";
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  direction: rtl;
+}
+
+/* ---------------------------- الدم والطاقة ---------------------------- */
+.tb-vitals {
+  grid-area: vitals;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  justify-self: start;
+}
+
+.vital {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-height: var(--tb-h);
+  padding: 0 10px 5px;
+  border-radius: 10px;
+  background: var(--ink-2);
+  border: 1px solid #33260f;
+  overflow: hidden;
+  min-width: 0;
+}
+.vital .v-ico,
+.vital .pico {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  image-rendering: pixelated;
+  display: block;
+}
+.vital .v-val {
+  color: var(--parch);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.vital .v-next {
+  font-size: 9px;
+  color: var(--gold);
+  line-height: 1;
+  white-space: nowrap;
+  display: none;
+}
+.vital .v-next.on {
+  display: inline;
+}
+.vital .v-track {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--ink-9);
+  overflow: hidden;
+}
+.vital .v-track > i {
+  display: block;
+  height: 100%;
+  background: var(--grad-green);
+  transition: width 0.4s;
+}
+.vital.blood.low .v-track > i {
+  background: var(--grad-red);
+}
+.vital.energy .v-track > i {
+  background: linear-gradient(90deg, var(--gold-mid), var(--gold-soft));
+}
+.vital.energy.dry .v-track > i {
+  background: linear-gradient(90deg, #6a4a14, var(--gold-deep));
+}
+
+/* ------------------------------ الأفاتار ------------------------------ */
+.tb-avwrap {
+  grid-area: avatar;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.tb-av {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tb-h);
+  height: var(--tb-h);
+  padding: 0;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 34%, #33240f, #150e07 72%);
+  border: 1px solid var(--frame);
+  box-shadow: inset 0 0 0 1px #00000066, 0 1px 6px #0009;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+.tb-av canvas {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  image-rendering: pixelated;
+  display: block;
+}
+.tb-av:active {
+  transform: scale(0.95);
+}
+
+.avmenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 180px;
+  background: var(--grad-deep);
+  border: 1.5px solid var(--frame);
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 10px 26px #000c;
+  display: none;
+}
+.avmenu.on {
+  display: block;
+}
+.avmenu button {
+  display: block;
+  width: 100%;
+  text-align: right;
+  background: 0 0;
+  border: 0;
+  color: var(--parch-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 400;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.avmenu button:active,
+.avmenu button:hover {
+  background: var(--ink-4);
+}
+
+/* ------------------------------- الموارد ------------------------------- */
+.tb-chips {
+  grid-area: chips;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+  align-items: stretch;
+  justify-self: start;
+}
+.tb-chips .chip {
+  min-height: var(--tb-h);
+  padding: 2px 4px;
+  gap: 4px;
+  border-radius: 10px;
+}
+.tb-chips .chip img {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.tb-chips .chip .c-lbl {
+  display: none;
+}
+.tb-chips .chip .c-val {
+  font-size: 12px;
+  font-weight: 700;
+}
+.tb-chips .chip-gold {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px #c9a22740;
+}
+
+/* -------------------------------- الجرس -------------------------------- */
+.tb-bell {
+  grid-area: bell;
+  display: flex;
+  align-items: stretch;
+  justify-self: end;
+}
+#ntfBell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--tb-h) + 6px);
+  height: var(--tb-h);
+  padding: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+  border: 1.5px solid #fff2cd;
+  color: #2a1606;
+  box-shadow: 0 2px 10px #c9a22755, inset 0 1px 0 #ffffffaa;
+  -webkit-tap-highlight-color: transparent;
+}
+#ntfBell svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#ntfBell:active {
+  transform: scale(0.96);
+}
+#ntfBell .ntf-badge {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--red);
+  color: #fff;
+  border-radius: 9px;
+  font: 700 9px/1 var(--ui-font);
+  box-shadow: 0 1px 4px #0009;
+}
+#ntfBell.has .ntf-badge {
+  display: flex;
+}
+
+/* ------------------------- تابات «تحدي» على الضيق ------------------------- */
+#tahaddiScreen .ttabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#tahaddiScreen .ttabs::-webkit-scrollbar {
+  display: none;
+}
+#tahaddiScreen .ttab {
+  position: relative;
+}
+#tahaddiScreen .ttab.has::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 6px var(--gold);
+}
+
+/* ------------------------------- الموبايل ------------------------------- */
+@media (max-width: 719px) {
+  .topbar {
+    --tb-h: 40px;
+  }
+  .tb-row {
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas:
+      "vitals avatar bell"
+      "chips chips chips";
+    row-gap: 5px;
+    gap: 6px;
+  }
+  .tb-vitals {
+    justify-self: start;
+  }
+  .tb-chips {
+    justify-self: stretch;
+  }
+  .vital {
+    padding: 0 8px 5px;
+    gap: 4px;
+  }
+  .vital .v-ico,
+  .vital .pico {
+    width: 16px;
+    height: 16px;
+  }
+  .vital .v-val {
+    font-size: 11.5px;
+  }
+  .tb-av canvas {
+    width: 26px;
+    height: 26px;
+  }
+  .tb-chips .chip {
+    min-height: 26px;
+    padding: 2px 3px;
+    gap: 3px;
+  }
+  .tb-chips .chip img {
+    width: 14px;
+    height: 14px;
+  }
+  .tb-chips .chip .c-val {
+    font-size: 10.5px;
+  }
+  #ntfBell {
+    width: 44px;
+    height: var(--tb-h);
+  }
+  #ntfBell svg {
+    width: 20px;
+    height: 20px;
+  }
+  #tahaddiScreen .ttab {
+    flex: 0 0 auto;
+    padding: 6px 9px;
+  }
+}
+
+@media (max-width: 360px) {
+  .topbar {
+    --tb-h: 38px;
+  }
+  .vital {
+    padding: 0 6px 5px;
+    gap: 3px;
+  }
+  .vital .v-ico,
+  .vital .pico {
+    width: 14px;
+    height: 14px;
+  }
+  .vital .v-val {
+    font-size: 10.5px;
+  }
+  .tb-chips .chip .c-val {
+    font-size: 10px;
+  }
+  .tb-chips .chip img {
+    width: 13px;
+    height: 13px;
+  }
+  #ntfBell {
+    width: 40px;
+  }
+}

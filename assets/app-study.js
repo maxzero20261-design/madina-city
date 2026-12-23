@@ -1123,12 +1123,12 @@
   try {
     if (!document.getElementById("ntfCss")) {
       var lk = document.createElement("link");
-      lk.id = "ntfCss"; lk.rel = "stylesheet"; lk.href = "assets/notify.css";
+      lk.id = "ntfCss"; lk.rel = "stylesheet"; lk.href = "assets/notify.css?v=2";
       document.head.appendChild(lk);
     }
     if (!window.MadinaNotify && !document.getElementById("ntfJs")) {
       var sj = document.createElement("script");
-      sj.id = "ntfJs"; sj.src = "assets/app-notify.js"; sj.defer = true;
+      sj.id = "ntfJs"; sj.src = "assets/app-notify.js?v=2"; sj.defer = true;
       document.head.appendChild(sj);
     }
   } catch (e) {}

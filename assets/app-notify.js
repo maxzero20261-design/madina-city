@@ -194,13 +194,13 @@
     b.setAttribute("aria-label", "الإشعارات");
     b.innerHTML = ICON.bell + '<span class="ntf-badge">٠</span>';
     b.addEventListener("click", function (e) { e.stopPropagation(); open(); });
-    var chips = document.getElementById("tbChips");
-    if (chips) {
-      chips.appendChild(b);
+    var slot = document.getElementById("tbBellSlot");
+    if (slot) {
+      slot.appendChild(b);
       try {
         new MutationObserver(function () {
-          if (chips && !chips.contains(b)) chips.appendChild(b);
-        }).observe(chips, { childList: true });
+          if (slot && !slot.contains(b)) slot.appendChild(b);
+        }).observe(slot, { childList: true });
       } catch (e) {}
     } else {
       (document.getElementById("topbar") || document.body).appendChild(b);
