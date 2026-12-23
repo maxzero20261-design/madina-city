@@ -62,7 +62,7 @@
   function fmtMath(html) {
     if (!html) return "";
     var d = document.createElement("div");
-    d.innerHTML = String(html);
+    d.innerHTML = (typeof window.safeH === "function" ? window.safeH(html) : String(html));
     var list = d.querySelectorAll(".ltr");
     for (var i = 0; i < list.length; i++) {
       var el = list[i];
@@ -581,7 +581,7 @@
   /* ---- خلاصة الدرس: ٥ نقاط من نص الدرس ---- */
   function sentences(html) {
     var d = document.createElement("div");
-    d.innerHTML = String(html || "");
+    d.innerHTML = (typeof window.safeH === "function" ? window.safeH(html) : String(html || ""));
     var t = (d.textContent || "").replace(/\s+/g, " ").trim();
     if (!t) return [];
     var parts = t.split(/(?<=[.!؟؛])\s+/);
@@ -1007,6 +1007,7 @@
     quiz.locked = true;
     var q = quiz.list[quiz.idx];
     var ok = i === (q.c | 0);
+    try { window.attPush && window.attPush({ doc_id: (q.__doc || (cur && cur.id) || ""), question_id: String(q.__qi == null ? "" : q.__qi), q_text: String(q.q || "").replace(/<[^>]*>/g, "").slice(0, 200), choice: i, ok: ok }); } catch (e) {}
     quiz.status[quiz.idx] = ok ? 1 : 0;
     try { revRecord(q.__doc || (cur && cur.id), q.__qi, ok); } catch (e) {}
     box.querySelectorAll("[data-opt]").forEach(function (b) {
