@@ -1,5 +1,5 @@
-/* v66 — شاشة المدينة: شريط مهام أفقي تحت الشريط العلوي، إزالة شريط الوثيقة وصف المواد،
-   وأزرار الزوم/الأرض الزراعية مربوطة بحدود الخريطة نفسها بدل آخر الشاشة.
+/* v66 — شاشة المدينة: شريط مهام أفقي تحت الشريط العلوي، وإخفاء شريط الوثيقة وصف المواد القديم،
+   وأزرار الزوم/الأرض الزراعية على مسافة ثابتة من حدود الخريطة بدل آخر الشاشة.
    ملف مستقل عن app1.js عشان الرجوع يبقى بسطر واحد في madina-city.html. */
 (function () {
   'use strict';
@@ -16,11 +16,16 @@
     app.insertBefore(strip, app.firstChild);
   }
 
-  /* ٢) شيل شريط الوثيقة وصف المواد من الشاشة */
-  var banner = document.querySelector('#app .top .tasks');
-  if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
-  var units = document.getElementById('unitsBar');
-  if (units && units.parentNode) units.parentNode.removeChild(units);
+  /* ٢) إخفاء شريط الوثيقة وصف المواد (بيفضلوا في الـDOM عشان كود اللعبة ميكسرش) */
+  var legacyBanner = document.querySelector('#app .top .tasks');
+  var legacyUnits = document.getElementById('unitsBar');
+  function hide(el) {
+    if (!el) return;
+    el.style.display = 'none';
+    el.setAttribute('aria-hidden', 'true');
+  }
+  hide(legacyBanner);
+  hide(legacyUnits);
 
   /* ٣) رسم المهام في الشريط */
   function navIcoFor(go) {
@@ -33,54 +38,65 @@
   }
   function renderStrip() {
     var el = document.getElementById('missionsStrip');
-    if (!el || typeof MISSIONS === 'undefined') return;
+    if (!el) return;
+    var list = null;
+    try { list = MISSIONS; } catch (e) { list = null; }
+    if (!list || !list.length) return;
     var cur = null;
     try { cur = currentMission(); } catch (e) { cur = null; }
     el.innerHTML = '';
-    MISSIONS.forEach(function (m) {
-      var done = false;
-      try { done = !!m.done(); } catch (e) { done = false; }
-      var card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'tstrip' + (done ? ' done' : '') + (m === cur ? ' now' : '');
-      var ic = document.createElement('span');
-      ic.className = 'tstrip-ico';
-      ic.innerHTML = navIcoFor(m.go);
-      card.appendChild(ic);
-      var body = document.createElement('span');
-      body.className = 'tstrip-body';
-      var nm = document.createElement('span');
-      nm.className = 'tstrip-name';
-      nm.textContent = m.t || '';
-      body.appendChild(nm);
-      var sub = document.createElement('span');
-      sub.className = 'tstrip-sub';
-      sub.textContent = done ? 'خلصت' : (m === cur ? 'المهمة الحالية' : 'بعد كده');
-      body.appendChild(sub);
-      card.appendChild(body);
-      if (done) {
-        var x = document.createElement('span');
-        x.className = 'tstrip-xp';
-        x.textContent = '✓';
-        card.appendChild(x);
-      }
-      card.onclick = function () {
-        if (done) return;
-        if (m.go === 'map') openTahaddi('map');
-        else if (m.go === 'market') showScreen('market');
-        else if (m.go === 'curriculum') showScreen('curriculum');
-        else if (m.go === 'bag') showScreen('bag');
-        else if (!isStamped('u1-l1-c1')) openDocument(DOCBY['u1-l1-c1']);
-      };
-      el.appendChild(card);
-    });
+    for (var i = 0; i < list.length; i++) {
+      (function (m) {
+        var done = false;
+        try { done = !!m.done(); } catch (e) { done = false; }
+        var card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'tstrip' + (done ? ' done' : '') + (m === cur ? ' now' : '');
+        var ic = document.createElement('span');
+        ic.className = 'tstrip-ico';
+        ic.innerHTML = navIcoFor(m.go);
+        card.appendChild(ic);
+        var body = document.createElement('span');
+        body.className = 'tstrip-body';
+        var nm = document.createElement('span');
+        nm.className = 'tstrip-name';
+        nm.textContent = m.t || '';
+        body.appendChild(nm);
+        var sub = document.createElement('span');
+        sub.className = 'tstrip-sub';
+        sub.textContent = done ? 'خلصت' : (m === cur ? 'المهمة الحالية' : 'بعد كده');
+        body.appendChild(sub);
+        card.appendChild(body);
+        if (done) {
+          var x = document.createElement('span');
+          x.className = 'tstrip-xp';
+          x.textContent = '✓';
+          card.appendChild(x);
+        }
+        card.onclick = function () {
+          if (done) return;
+          if (m.go === 'map') openTahaddi('map');
+          else if (m.go === 'market') showScreen('market');
+          else if (m.go === 'curriculum') showScreen('curriculum');
+          else if (m.go === 'bag') showScreen('bag');
+          else if (!isStamped('u1-l1-c1')) openDocument(DOCBY['u1-l1-c1']);
+        };
+        el.appendChild(card);
+      })(list[i]);
+    }
     var now = el.querySelector('.tstrip.now');
     if (now && now.scrollIntoView) {
       try { now.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
     }
   }
-  if (typeof window.renderTasks === 'function') window.renderTasks = renderStrip;
   renderStrip();
+  /* كل مرة اللعبة ترسم شريط الوثيقة القديم، نحدّث شريطنا */
+  if (legacyBanner && window.MutationObserver) {
+    try {
+      new MutationObserver(function () { renderStrip(); })
+        .observe(legacyBanner, { childList: true, subtree: true, characterData: true });
+    } catch (e) {}
+  }
 
   /* ٤) أزرار الخريطة على مسافة ثابتة من حدود الخريطة */
   var zbW = 0, zbH = 0, fbW = 0, fbH = 0;
@@ -113,6 +129,24 @@
       }
     } catch (e) {}
   }
+  var queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    var run = function () { queued = false; placeButtons(); };
+    if (window.requestAnimationFrame) requestAnimationFrame(run); else setTimeout(run, 16);
+  }
+  /* أي تكبير/تصغير أو سحب أو لمس للخريطة يعيد التموضع */
+  var canvas = document.getElementById('scene');
+  if (canvas) {
+    ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchmove'].forEach(function (t) {
+      try { canvas.addEventListener(t, schedule, { passive: true }); } catch (e) { canvas.addEventListener(t, schedule, false); }
+    });
+  }
+  ['zin', 'zout'].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) b.addEventListener('click', function () { placeButtons(); setTimeout(placeButtons, 80); });
+  });
   if (typeof window.layout === 'function') {
     var origLayout = window.layout;
     window.layout = function () { origLayout(); placeButtons(); };
@@ -123,6 +157,20 @@
         .observe(document.getElementById('stage'));
     } catch (e) {}
   }
-  setTimeout(placeButtons, 60);
-  setTimeout(placeButtons, 400);
+
+  /* ٥) بعد ما اللعبة تجهّز أبعاد الرسم (syncArt) نعيد حساب المقاس — وإلا الخريطة تتقيس على الافتراضي وتطلع مكبّرة */
+  function relayout() {
+    try {
+      if (typeof resize === 'function') resize();
+      if (typeof applySize === 'function' && cw > 1 && ch > 1) applySize(cw, ch, dpr || 1);
+    } catch (e) {}
+    placeButtons();
+    renderStrip();
+  }
+  if (window.requestAnimationFrame) {
+    requestAnimationFrame(function () { requestAnimationFrame(relayout); });
+  }
+  setTimeout(relayout, 60);
+  setTimeout(relayout, 400);
+  setTimeout(relayout, 1500);
 })();
