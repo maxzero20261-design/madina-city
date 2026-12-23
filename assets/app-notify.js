@@ -188,14 +188,23 @@
 
   function buildBell() {
     if (document.getElementById("ntfBell")) return;
-    var top = document.getElementById("topbar") || document.body;
     var b = document.createElement("button");
     b.id = "ntfBell";
     b.type = "button";
     b.setAttribute("aria-label", "الإشعارات");
     b.innerHTML = ICON.bell + '<span class="ntf-badge">٠</span>';
     b.addEventListener("click", function (e) { e.stopPropagation(); open(); });
-    top.appendChild(b);
+    var chips = document.getElementById("tbChips");
+    if (chips) {
+      chips.appendChild(b);
+      try {
+        new MutationObserver(function () {
+          if (chips && !chips.contains(b)) chips.appendChild(b);
+        }).observe(chips, { childList: true });
+      } catch (e) {}
+    } else {
+      (document.getElementById("topbar") || document.body).appendChild(b);
+    }
   }
 
   function start() {
