@@ -89,8 +89,8 @@
       sub = "فصلك عامل " + ar(me.points) + " نقطة الأسبوع ده";
     } else {
       head = "المركز " + ar(rank) + (total ? " من " + ar(total) : "");
-      main = "فصلك " + ar(rank) + " — ناقصكم " + ar(gap) + " نقطة";
-      sub = "تعدّوا " + (me.above_name || "اللي فوقكم") + " بـ" + ar(gap) + " نقطة";
+      main = "فصلك في المركز " + ar(rank) + (total ? " من " + ar(total) : "");
+      sub = "ناقصكم " + ar(gap) + " نقطة تعدّوا " + (me.above_name || "اللي فوقكم");
     }
     var extra = "نقاطك " + ar(me.my_points) + " · الجايزة " + ar(d.prize_gold) + " ذهب";
 
@@ -186,7 +186,7 @@
       var nm = document.createElement("span"); nm.className = "wk-name"; nm.textContent = row.class_name;
       var pts = document.createElement("span"); pts.className = "wk-pts";
       pts.textContent = ar(row.points);
-      var u = document.createElement("i"); u.textContent = "نقطة"; pts.appendChild(u);
+      var u = document.createElement("i"); u.textContent = " نقطة"; pts.appendChild(u);
       it.appendChild(pos); it.appendChild(nm); it.appendChild(pts);
       list.appendChild(it);
     });
