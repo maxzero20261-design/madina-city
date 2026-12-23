@@ -202,6 +202,7 @@
       h += '<p class="sd-p" data-i="' + i + '">' + fmtMath(body[i]) + "</p>";
     }
     /* آخر الصفحة */
+    h += summaryHTML(doc);
     var dueNow = revDue().length;
     if (dueNow) h += '<div class="sd-revpill"><button type="button" data-revpill="1">راجع غلطك — ' + ar(dueNow) + " مستنية</button></div>";
     if (stamped) {
@@ -543,6 +544,55 @@
   function paintFocus() {
     if (!root) return;
     root.classList.toggle("sd-focus", !!timer.running);
+  }
+
+  /* ---- خلاصة الدرس: ٥ نقاط من نص الدرس ---- */
+  function sentences(html) {
+    var d = document.createElement("div");
+    d.innerHTML = String(html || "");
+    var t = (d.textContent || "").replace(/\s+/g, " ").trim();
+    if (!t) return [];
+    var parts = t.split(/(?<=[.!؟؛])\s+/);
+    var out = [];
+    parts.forEach(function (x) {
+      x = x.trim();
+      if (x.length <= 12) return;
+      /* جملة طويلة أوي: نقسمها عند أقرب فاصلة قبل ١٢٠ حرف */
+      while (x.length > 150) {
+        var cut = x.lastIndexOf("،", 120);
+        if (cut < 40) cut = x.lastIndexOf(" ", 120);
+        if (cut < 40) break;
+        out.push(x.slice(0, cut + 1).trim());
+        x = x.slice(cut + 1).trim();
+      }
+      if (x.length > 12) out.push(x);
+    });
+    return out;
+  }
+  function summaryPoints(doc) {
+    var body = doc.body || [], out = [], seen = {};
+    var push = function (s) {
+      var k = s.slice(0, 40);
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(s.length > 120 ? s.slice(0, 117).replace(/[\s،]+$/, "") + "…" : s);
+    };
+    for (var i = 0; i < body.length && out.length < 5; i++) {
+      var ss = sentences(body[i]);
+      if (ss.length) push(ss[0]);                    // الجملة الأولى من كل فقرة = الفكرة الأساسية
+    }
+    for (var j = 0; j < body.length && out.length < 5; j++) {
+      var rest = sentences(body[j]).slice(1);
+      for (var k = 0; k < rest.length && out.length < 5; k++) push(rest[k]);
+    }
+    return out.slice(0, 5);
+  }
+  function summaryHTML(doc) {
+    var pts = summaryPoints(doc);
+    if (!pts.length) return "";
+    var h = '<div class="sd-sum"><h3>' + ICON.list + " خلاصة الدرس</h3><ul>";
+    pts.forEach(function (p) { h += "<li>" + fmtMath(esc(p)) + "</li>"; });
+    return h + "</ul></div>";
   }
 
   /* ---- راجع غلطك: مراجعة متباعدة (١ / ٣ / ٧ أيام) ---- */
@@ -948,6 +998,7 @@
     render: function (doc) { render(doc); return true; },
     close: close,
     fmtMath: fmtMath,
+    summary: function(d){ try { return summaryPoints(d); } catch(e){ return []; } },
     revDue: function(){ try { return revDue(); } catch(e){ return 'ERR '+e.message; } },
     revStore: function(){ try { return revStore(); } catch(e){ return 'ERR '+e.message; } }
   };
@@ -975,6 +1026,13 @@
       return _orig.apply(this, arguments);
     };
   }
+
+  /* ---- أوفلاين: تسجيل service worker (الصفحة والملفات تتخزن على الجهاز) ---- */
+  try {
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    }
+  } catch (e) {}
 
   /* ---- لينك مباشر لدرس: #lesson=<id> (اختياري &sheet=more) ---- */
   function deepLink() {
