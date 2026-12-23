@@ -158,7 +158,7 @@
 @media(max-width:400px){.doc-foot{flex-direction:column;align-items:stretch;gap:8px}.doc-foot .cost-note{text-align:center;order:2}.doc-foot .btn{order:1;width:100%}}
 
 /* ===================== شريط المهام تحت الشريط العلوي (v61) ===================== */
-.tasks-strip{flex:0 0 auto;display:flex;gap:var(--sp-8);overflow-x:auto;overflow-y:hidden;padding:var(--sp-8) var(--sp-6) var(--sp-6);scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tasks-strip{flex:0 0 auto;display:flex;gap:var(--sp-8);overflow-x:auto;overflow-y:hidden;padding:var(--sp-8) var(--sp-6) var(--sp-6);scroll-padding-inline:var(--sp-6);scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .tasks-strip::-webkit-scrollbar{display:none}
 .tstrip{flex:0 0 74%;max-width:74%;display:flex;align-items:center;gap:var(--sp-8);background:var(--grad-panel);border:1px solid var(--line);border-radius:var(--rad-12);padding:var(--sp-8) var(--sp-10);scroll-snap-align:start;text-align:right;font-family:inherit;color:var(--parch);cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .tstrip:active{background:var(--ink-13);border-color:var(--frame)}
