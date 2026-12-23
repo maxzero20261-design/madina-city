@@ -155,6 +155,7 @@
         '<div class="sd-who"><div class="sd-book" id="sdBook"></div><div class="sd-title" id="sdTitle"></div></div>' +
         '<div class="sd-prog"><div class="sd-track"><i id="sdFill"></i></div>' +
           '<div class="sd-pct"><span id="sdPct">٠٪</span><small id="sdPos"></small></div></div>' +
+        '<button class="sd-stop" id="sdStop" type="button" data-act="stop" aria-label="إيقاف المؤقت">' + ICON.stop + '<b>إيقاف</b></button>' +
         '<button class="sd-exit" id="sdExit" type="button" aria-label="خروج وحفظ — هيحفظ مكانك في الدرس ويقفل الشاشة" title="هيحفظ مكانك في الدرس ويقفل الشاشة">' + ICON.exit + '<b class="sd-exit-long">خروج وحفظ</b><b class="sd-exit-short">خروج</b></button>' +
       '</div>' +
       '<div class="sd-main">' +
@@ -179,7 +180,7 @@
     document.body.appendChild(root);
 
     E = {
-      exit: $("#sdExit"), fill: $("#sdFill"), pct: $("#sdPct"), pos: $("#sdPos"),
+      exit: $("#sdExit"), fill: $("#sdFill"), pct: $("#sdPct"), pos: $("#sdPos"), stop: $("#sdStop"),
       book: $("#sdBook"), title: $("#sdTitle"), scroll: $("#sdScroll"), page: $("#sdPage"),
       rail: $("#sdRail"), bar: $("#sdBar"), clock: $("#sdClock"), clock2: $("#sdClock2"),
       timerTool: $("#sdTimerTool"), timerMini: $("#sdTimerMini"),
@@ -195,6 +196,7 @@
       if (act === "note") actNote();
       else if (act === "ask") actAsk();
       else if (act === "timer") toggleTimer();
+      else if (act === "stop") { stopTimer(); toastMsg("المؤقت وقف"); }
       else if (act === "quiz") startQuiz();
       else if (act === "more") openMore();
     });
