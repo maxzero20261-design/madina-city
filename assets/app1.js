@@ -126,7 +126,19 @@ function qrTick(){
 function qrStart(){
   if(qrStream)return;
   if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return void qrFail("المسح بالكاميرا بيشتغل على المتصفحات الحديثة وعلى رابط HTTPS. اكتب الكود تحت عادي.");
-  if(!window.jsQR)return void qrFail("المسح مش متاح دلوقتي. اكتب الكود تحت عادي.");
+  /* v83 - مكتبة قراءة الQR (١٣١ كيلو) بتتحمّل أول ما شاشة المسح تفتح بس */
+  if(!window.jsQR){
+    if(window.__qrLibLoading)return;
+    window.__qrLibLoading=!0;
+    try{show("#qrSheet")}catch(e){}
+    qrMsg("بنحمّل الماسح…","busy");
+    var qs=document.createElement("script");
+    qs.src="assets/jsqr.min.js?v=83";
+    qs.onload=function(){window.__qrLibLoading=!1;qrStart()};
+    qs.onerror=function(){window.__qrLibLoading=!1;qrFail("المسح مش متاح دلوقتي. اكتب الكود تحت عادي.")};
+    document.head.appendChild(qs);
+    return;
+  }
   var b=c("qrCancel");b&&(b.textContent="إلغاء");
   show("#qrSheet");qrMsg("بنفتح الكاميرا…","busy");
   var md=navigator.mediaDevices;
