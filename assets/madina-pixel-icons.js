@@ -35,7 +35,7 @@
   for (var i=0;i<NEW.length;i++) ICON_IMG[NEW[i]]=ICONS32[NEW[i]];
 
   // 2) أيقونات المواد التسعة - شبكة 8x8 عند 24 بكسل (3x)
-  var SUBJ={ar:'book',math:'math',din:'din',hist:'hist',geo:'geo',sci:'sci',tech:'tech',fun:'fun',fiqh:'fiqh'};
+  var SUBJ={ar:'ar',math:'math',din:'din',hist:'hist',geo:'geo',sci:'sci',tech:'tech',fun:'fun',fiqh:'fiqh'};
   window.subjIco=function(id){ var s=SUBJ[id]||'book'; return img(SUBJ8[s],24); };
 
   // 3) شارات الخريطة - شبكة 8x8 عند 16 بكسل (2x)
