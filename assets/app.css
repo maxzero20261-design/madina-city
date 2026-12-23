@@ -213,3 +213,25 @@ canvas.pix,img.pix,.spr{image-rendering:pixelated;image-rendering:crisp-edges}
 .soilkey span{display:flex;align-items:center;gap:3px;font-size:8.4px;color:#c9b48c}
 .crow .ci{width:32px;height:32px;flex:0 0 32px;display:flex;align-items:flex-end;justify-content:center;gap:0}
 .crow .ci .spr{display:block}
+
+/* ===== v69 · مساحة الأرض (قراريط/أفدنة) + تبويبات المزرعة + تعلم الزراعة ===== */
+.fmarea{margin:0 0 8px}
+.fmarea .arw{display:flex;align-items:center;gap:8px;border:1px solid var(--gold-line);border-radius:var(--rad-11);padding:7px 9px;background:var(--grad-panel)}
+.fmarea .arw-i{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--gold-deep);border-radius:var(--rad-8);background:var(--ink-2);color:var(--gold-soft);font-size:13px;font-weight:900}
+.fmarea .arw-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.fmarea .arw-t b{font-size:10px;font-weight:900;color:var(--sand-bright)}
+.fmarea .arw-t span{font-size:8px;color:var(--muted)}
+.fmtabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 8px}
+.fmtab{min-height:44px;font-family:inherit;font-size:10px;font-weight:900;border-radius:var(--rad-10);border:1px solid var(--line);background:var(--ink-2);color:var(--sand-soft);cursor:pointer}
+.fmtab.on{background:var(--grad-gold);color:var(--ink-0);border-color:var(--gold-bright)}
+.plot .prows{font-size:7.2px;color:var(--muted-2);text-align:center;line-height:1.2}
+.lintro{margin-bottom:8px}
+.lesson{border:1px solid var(--line);border-radius:var(--rad-12);background:var(--grad-panel);padding:8px 9px;margin:0 0 7px}
+.lesson .lhead{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.lesson .lic{flex:0 0 auto;display:flex;align-items:flex-end;line-height:0}
+.lesson .ltt b{font-size:10.5px;font-weight:900;color:var(--sand-bright)}
+.lesson .llines{margin:0;padding:0 14px 0 0;list-style:none}
+.lesson .llines li{position:relative;font-size:8.6px;line-height:1.6;color:var(--sand);padding-right:9px}
+.lesson .llines li:before{content:"•";position:absolute;right:0;color:var(--gold-mid)}
+.lesson .lbtn{width:100%;min-height:40px;margin-top:6px;font-family:inherit;font-size:9px;font-weight:900;border-radius:var(--rad-9);border:1px solid var(--gold-deep);background:var(--ink-3);color:var(--gold-soft);cursor:pointer}
+.lesson .lnodoc{margin-top:5px;font-size:7.6px;color:var(--muted-2)}
