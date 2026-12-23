@@ -8,6 +8,7 @@ var CORE = [
   "assets/app.css",
   "assets/app1.js",
   "assets/app-study.js",
+  "assets/app-week.js",
   "assets/study.css",
   "assets/content.js",
   "assets/madina-pixel-icons-3.js"
