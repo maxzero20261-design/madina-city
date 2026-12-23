@@ -59,12 +59,14 @@ body.sd-studying .topbar{display:none !important}
 }
 .sd-exit:hover{background:var(--ink-4);border-color:var(--gold);color:var(--gold-soft)}
 .sd-exit svg{width:15px;height:15px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.sd-exit b{font-weight:700;white-space:nowrap}
+.sd-exit .sd-exit-short{display:none}
 
 /* ---------- الجسم ---------- */
 .sd-main{display:flex;flex:1;min-height:0;align-items:stretch}
-.sd-content{flex:1;min-width:0;overflow:auto;padding:22px 20px;display:flex;justify-content:center;align-items:stretch}
+.sd-content{flex:1;min-width:0;overflow:auto;padding:22px 20px;display:flex;justify-content:center;align-items:flex-start}
 .sd-page{
-  width:100%;max-width:900px;display:flex;flex-direction:column;
+  width:100%;max-width:760px;display:flex;flex-direction:column;
   background:var(--sd-page-bg);border:1.5px solid var(--frame);border-radius:16px;
   padding:28px 34px 24px;box-shadow:0 18px 50px var(--sd-shade-70),inset 0 0 40px var(--sd-gold-06);
 }
@@ -192,8 +194,9 @@ body.sd-studying .topbar{display:none !important}
   .sd-who{max-width:46%}
   .sd-prog{max-width:none;gap:8px}
   .sd-pct small{display:none}
-  .sd-exit{padding:0 10px}
-  .sd-exit b{display:none}
+  .sd-exit{padding:0 10px;gap:5px;height:40px;font-size:10.5px}
+  .sd-exit .sd-exit-long{display:none}
+  .sd-exit .sd-exit-short{display:inline}
   .sd-main{height:auto;flex:1;min-height:0;padding-bottom:64px}
   .sd-content{padding:12px 10px 16px}
   .sd-page{padding:14px 12px;border-radius:var(--rad-14)}

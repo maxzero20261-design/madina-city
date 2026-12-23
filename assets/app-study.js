@@ -155,7 +155,7 @@
         '<div class="sd-who"><div class="sd-book" id="sdBook"></div><div class="sd-title" id="sdTitle"></div></div>' +
         '<div class="sd-prog"><div class="sd-track"><i id="sdFill"></i></div>' +
           '<div class="sd-pct"><span id="sdPct">٠٪</span><small id="sdPos"></small></div></div>' +
-        '<button class="sd-exit" id="sdExit" type="button" title="هيوقف عند آخر فقرة وانت عليها">' + ICON.exit + '<b>خروج وحفظ</b></button>' +
+        '<button class="sd-exit" id="sdExit" type="button" aria-label="خروج وحفظ — هيحفظ مكانك في الدرس ويقفل الشاشة" title="هيحفظ مكانك في الدرس ويقفل الشاشة">' + ICON.exit + '<b class="sd-exit-long">خروج وحفظ</b><b class="sd-exit-short">خروج</b></button>' +
       '</div>' +
       '<div class="sd-main">' +
         '<div class="sd-content" id="sdScroll"><article class="sd-page" id="sdPage"></article></div>' +
@@ -292,7 +292,8 @@
     paintClock();
     E.scroll.scrollTop = 0;
     restorePos();
-    setTimeout(restorePos, 80);
+    paintHeader();
+    setTimeout(function () { restorePos(); paintHeader(); }, 80);
     document.body.style.overflow = "hidden";
   }
 
@@ -311,13 +312,18 @@
     var s = ST();
     var total = (cur.body || []).length || 1;
     var pos = s.pos[cur.id] || { seen: [] };
-    var seen = (pos.seen || []).length;
-    var pct = Math.min(100, Math.round(seen * 100 / total));
+    /* التقدم من موضع التمرير — مش من عدد الفقرات اللي ظهرت */
+    var sc = E.scroll;
+    var max = sc ? (sc.scrollHeight - sc.clientHeight) : 0;
+    var scrollable = max > 4;
+    var pct = scrollable ? Math.min(100, Math.max(0, Math.round(sc.scrollTop * 100 / max))) : 100;
     E.fill.style.width = pct + "%";
     E.pct.textContent = ar(pct) + "٪";
     var notes = (s.notes[cur.id] || []).length, asks = (s.asks[cur.id] || []).length;
     var at = pos.i != null ? pos.i + 1 : 1;
-    E.pos.textContent = "الفقرة " + ar(at) + " من " + ar(total);
+    E.pos.textContent = scrollable
+      ? "الفقرة " + ar(at) + " من " + ar(total)
+      : ar(total) + " فقرات · الدرس كله قدامك";
     if (E.askBadge) { E.askBadge.hidden = !asks; E.askBadge.textContent = ar(asks); }
     if (E.askBadge2) { E.askBadge2.hidden = !asks; E.askBadge2.textContent = ar(asks); }
     var qcount = (cur.questions || []).length;
@@ -469,6 +475,7 @@
   function onScroll() {
     if (!cur) return;
     markVisible();
+    paintHeader();
     if (scrollT) return;
     scrollT = setTimeout(function () {
       scrollT = null;
@@ -637,13 +644,21 @@
       ".sd-sum li{font-size:12.5px;line-height:1.6;opacity:.92}";
     document.head.appendChild(st);
   }
+  var sumQueued = false;
   function loadSummaries() {
-    if (window.DOC_SUMMARIES || document.getElementById("sdSumScript")) return;
-    var sc = document.createElement("script");
-    sc.id = "sdSumScript";
-    sc.src = "summaries.js";
-    sc.onload = function () { try { refreshSummaryCard(); } catch (e) {} };
-    document.head.appendChild(sc);
+    if (window.DOC_SUMMARIES || document.getElementById("sdSumScript") || sumQueued) return;
+    sumQueued = true;
+    /* مش بنحمّله مع فتح الدرس: ٣٦ كيلو على نت الفصل بتأخر أول فقرة. بنستنى الجهاز يفضى. */
+    var go = function () {
+      if (window.DOC_SUMMARIES || document.getElementById("sdSumScript")) return;
+      var sc = document.createElement("script");
+      sc.id = "sdSumScript";
+      sc.src = "summaries.js";
+      sc.onload = function () { try { refreshSummaryCard(); } catch (e) {} };
+      document.head.appendChild(sc);
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 2500 });
+    else setTimeout(go, 1500);
   }
   function refreshSummaryCard() {
     if (!cur || !E.page) return;
