@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e0b07">
 <title>مدينة العلم — النسخة اللي بتتلعب</title>
-<link rel="stylesheet" href="assets/app.css?v=85">
+<link rel="stylesheet" href="assets/app.css?v=86">
 <link rel="stylesheet" href="assets/study.css?v=85">
 <link rel="icon" href="data:,">
 
@@ -85,9 +85,9 @@
 </div>
 
 <!-- ==================== أوراق ==================== -->
-<div class="sheet" id="cropSheet"><div class="box" id="cropBox"></div></div>
-<div class="sheet" id="qShortSheet"><div class="box" id="qBox"></div></div>
-<div class="sheet" id="docSheet">
+<div class="sheet" id="cropSheet" role="dialog" aria-modal="true"><div class="box" id="cropBox"></div></div>
+<div class="sheet" id="qShortSheet" role="dialog" aria-modal="true"><div class="box" id="qBox"></div></div>
+<div class="sheet" id="docSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head">
       <span class="doc-kind" id="docKind">وثيقة عادية</span>
@@ -102,7 +102,7 @@
   </div>
 </div>
 
-<div class="sheet" id="qSheet">
+<div class="sheet" id="qSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="q-progress">
       <span class="q-num" id="qNum">سؤال</span>
@@ -115,7 +115,7 @@
   </div>
 </div>
 
-<div class="sheet" id="cardSheet">
+<div class="sheet" id="cardSheet" role="dialog" aria-modal="true">
   <div class="box reveal">
     <div class="lbl" id="cardLead">الختم أدّى كارت</div>
     <div class="bigcard" id="bigCard">
@@ -126,7 +126,7 @@
   </div>
 </div>
 
-<div class="sheet" id="useSheet">
+<div class="sheet" id="useSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="doc-kind" id="useFam">الأرض</span><span class="doc-lesson">من الحقيبة</span></div>
     <div class="doc-title" id="useName">قطعة أرض</div>
@@ -138,7 +138,7 @@
   </div>
 </div>
 
-<div class="sheet" id="wdSheet">
+<div class="sheet" id="wdSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="doc-kind">انسحاب</span><span class="doc-lesson">المزاد · الجولة الحالية</span></div>
     <div class="doc-title">تنسحب من الجولة؟</div>
@@ -290,7 +290,7 @@
 </div>
 
 <!-- ==================== الإعدادات والبيانات ==================== -->
-<div class="sheet" id="lbSheet">
+<div class="sheet" id="lbSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="doc-kind">ترتيب الفصل</span><span class="doc-lesson">أول عشرة في الفصل</span></div>
     <div class="doc-title">مين الأول في فصلك؟</div>
@@ -301,7 +301,7 @@
   </div>
 </div>
 
-<div class="sheet" id="loginSheet">
+<div class="sheet" id="loginSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="doc-kind">دخول الطالب</span><span class="doc-lesson" id="loginSub">الكود اللي معلمك ادّاهولك</span></div>
     <div class="doc-title">اكتب كود الطالب</div>
@@ -314,7 +314,7 @@
   </div>
 </div>
 
-<div class="sheet" id="qrSheet">
+<div class="sheet" id="qrSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="doc-kind">مسح الكود</span><span class="doc-lesson">كاميرا الموبايل</span></div>
     <div class="doc-title">وجّه الكاميرا ناحية الكود</div>
@@ -324,7 +324,7 @@
   </div>
 </div>
 
-<div class="sheet" id="nameSheet">
+<div class="sheet" id="nameSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="doc-kind">اسمك</span><span class="doc-lesson">لمعلمك</span></div>
     <div class="doc-title">اكتب اسمك</div>
@@ -336,7 +336,7 @@
   </div>
 </div>
 
-<div class="sheet" id="menuSheet">
+<div class="sheet" id="menuSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="doc-kind">الإعدادات والبيانات</span><span class="doc-lesson" id="menuVer">—</span></div>
     <div class="panel" style="margin-top:8px">
@@ -357,7 +357,7 @@
   </div>
 </div>
 
-<div class="sheet" id="drawSheet">
+<div class="sheet" id="drawSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="infokind">سحب مكافأة</span><span class="doc-lesson" id="drawFrom">ختم وثيقة</span></div>
     <div class="doc-title" id="drawFam">—</div>
@@ -370,7 +370,7 @@
     </div>
   </div>
 </div>
-<div class="sheet" id="infoSheet">
+<div class="sheet" id="infoSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="infokind" id="infKind">شرح</span><span class="doc-lesson" id="infFrom">—</span></div>
     <div class="doc-title" id="infName">—</div>
@@ -378,7 +378,7 @@
     <button class="btn block" id="infClose" style="margin-top:10px">تم</button>
   </div>
 </div>
-<div class="sheet" id="lvSheet">
+<div class="sheet" id="lvSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="doc-kind" id="lvFam">عائلة</span><span class="doc-lesson">مستويات الكارت</span></div>
     <div class="doc-title" id="lvName">—</div>
@@ -388,7 +388,7 @@
   </div>
 </div>
 
-<div class="sheet" id="helpSheet">
+<div class="sheet" id="helpSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="doc-kind">شرح اللعبة</span><span class="doc-lesson">مدينة العلم</span></div>
     <div class="tabs" id="helpTabs">
@@ -402,7 +402,7 @@
 </div>
 
 <div class="stampwrap" id="stampwrap"><div class="stamp"><span id="stampMain">تمّ الختم</span><small id="stampSub">مدينة العلم</small></div></div>
-<div id="toasts"></div>
+<div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
 
 <script id="gameContent" type="application/json"></script>
 <script src="assets/content.js?v=75"></script>
@@ -412,7 +412,7 @@
 
 
 
-<div class="sheet" id="geoSheet">
+<div class="sheet" id="geoSheet" role="dialog" aria-modal="true">
   <div class="box">
     <div class="doc-head"><span class="doc-kind" id="geoKind">مكان</span><span class="doc-lesson" id="geoWhere">الخريطة</span></div>
     <div class="doc-title" id="geoTitle">—</div>
