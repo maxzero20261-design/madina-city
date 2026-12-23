@@ -47,7 +47,7 @@
     var st = document.createElement("style");
     st.id = "wkCss";
     st.textContent = [
-      ".wk-card{margin:0;padding:10px 12px;border-radius:14px;cursor:pointer;box-sizing:border-box;",
+      ".wk-card{margin:0;padding:10px 12px;border-radius:14px;cursor:pointer;box-sizing:border-box;max-width:620px;align-self:flex-start;",
       "background:linear-gradient(180deg,rgba(201,162,39,.16),rgba(201,162,39,.06));",
       "border:1px solid rgba(201,162,39,.45);color:var(--parch,#f6e8c9);",
       "font-family:var(--ui-font,inherit);text-align:start;display:block;width:100%}",
