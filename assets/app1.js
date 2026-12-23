@@ -91,42 +91,115 @@ function blitSpr(g,img,sx,sy,w,h,x,y){
 function drawField(){
   Promise.all(["crops","extra","soil","fence","path","well","crate","barrel"].map(farmImg)).then(paintField);
 }
+/* v69 — الأرض مقسّمة قطع (قراريط) في سطور: كل قطعة شريط أرض بعرض الحقل،
+   جوّاها خطوط (سطور) والمحصول مزروع في سطر واحد على طول القطعة. */
 function paintField(){
   const cv=$("#fmScene");if(!cv)return;
-  const S=2,LW=170,LH=98;
-  if(cv.width!==LW*S||cv.height!==LH*S){cv.width=LW*S;cv.height=LH*S}
+  const SC=2,LW=170,LH=98;
+  if(cv.width!==LW*SC||cv.height!==LH*SC){cv.width=LW*SC;cv.height=LH*SC}
   const g=cv.getContext("2d");if(!g)return;
   g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
   g.clearRect(0,0,cv.width,cv.height);
-  g.setTransform(S,0,0,S,0,0);
+  g.setTransform(SC,0,0,SC,0,0);
   const im=FARM_SPR._im||{};
+  /* أرضية الحقل */
   g.fillStyle="#6b9a3e";g.fillRect(0,0,LW,LH);
   for(let i=0;i<420;i++){const x=(i*53+17)%LW,y=(i*79+11)%LH;g.fillStyle=(i%3===0)?"#5d8a33":((i%7===0)?"#7cb04a":"#65943a");g.fillRect(x,y,1,1)}
-  for(let i=0;i<40;i++){const x=(i*43+7)%LW,y=8+((i*29)%62);g.fillStyle="#4f7a2c";g.fillRect(x,y,1,2);g.fillStyle="#7cb04a";g.fillRect(x+1,y,1,1)}
-  for(let y=62;y<LH;y+=16)for(let x=0;x<LW;x+=16)blitSpr(g,im.path,6*16,3*16,16,16,x,y);
-  blitSpr(g,im.well,0,0,20,25,136,2);
-  blitSpr(g,im.crate,0,0,16,21,4,44);
-  blitSpr(g,im.barrel,0,0,13,16,22,48);
-          for(let x=0;x<LW;x+=16)blitSpr(g,im.fence,7*16,2*16,16,16,x,66);
-  blitSpr(g,im.fence,1*16,1*16,16,16,6,14);blitSpr(g,im.fence,1*16,1*16,16,16,152,46);
-  const f=farmState(),XS=[102,68,34];
-  f.plots.forEach((p,i)=>{
-    const info=p?plotInfo(p):{st:"empty"};
+  for(let i=0;i<40;i++){const x=(i*43+7)%LW,y=4+((i*29)%66);g.fillStyle="#4f7a2c";g.fillRect(x,y,1,2);g.fillStyle="#7cb04a";g.fillRect(x+1,y,1,1)}
+  /* السور والممر تحت */
+  for(let x=0;x<LW;x+=16)blitSpr(g,im.fence,7*16,2*16,16,16,x,74);
+  for(let y=76;y<LH;y+=16)for(let x=0;x<LW;x+=16)blitSpr(g,im.path,6*16,3*16,16,16,x,y);
+  /* أدوات على الممر */
+  blitSpr(g,im.well,0,0,20,25,144,73);
+  blitSpr(g,im.crate,0,0,16,21,6,77);
+  blitSpr(g,im.barrel,0,0,13,16,24,80);
+  /* القطع (قراريط) */
+  const f=farmState(),N=Math.min(3,f.plots.length),SY=[14,34,54],COL={clay:0,sandy:1,loam:2};
+  for(let i=0;i<N;i++){
+    const p=f.plots[i],info=p?plotInfo(p):{st:"empty"};
+    const y=SY[i],soil=plotSoil(i);
     const wet=info.crop?(info.st!=="dead"&&!info.needWater):false;
-    const COL={clay:0,sandy:1,loam:2},c=COL[plotSoil(i)],r=wet?1:0;
-    blitSpr(g,im.soil,c*16,r*16,16,16,XS[i],22);
+    const c=COL[soil]||0,r=wet?1:0;
+    /* أرض القطعة متصلة: لون التربة من نفس بالِت الأطلس، وبعدها البلاطات للتفاصيل */
+    const BASE={clay:["#522d1f","#351b12"],sandy:["#cbaa71","#8c7348"],loam:["#976a3c","#684625"]};
+    g.save();g.beginPath();g.rect(11,y,150,16);g.clip();
+    g.fillStyle=(BASE[soil]||BASE.loam)[r];g.fillRect(11,y,150,16);
+    for(let x=11;x<161;x+=16)blitSpr(g,im.soil,c*16,r*16,16,16,x,y);
+    /* السطور */
+    g.fillStyle="rgba(0,0,0,.20)";
+    g.fillRect(11,y+5,150,1);g.fillRect(11,y+11,150,1);
+    g.fillStyle="rgba(255,255,255,.07)";g.fillRect(11,y+1,150,1);
+    g.restore();
+    /* حدود القطعة */
+    g.strokeStyle="rgba(40,26,8,.6)";g.lineWidth=1;
+    g.strokeRect(11.5,y+.5,149,15);
+    /* المحصول في سطر واحد على طول القطعة */
     if(info.crop){
       const art=cropArt(info.crop.id).split(":"),set=art[0],row=+art[1],st=cropStage(info);
-      const sd=FARM_SPR.set[set],fr=sd.frames[row][st];
-      if(fr&&fr[0]){
+      const sd=FARM_SPR.set[set],fr=sd&&sd.frames[row]&&sd.frames[row][st];
+      if(fr&&fr[0]&&fr[1]){
         const sx=st*16+((16-fr[0])>>1),sy=row*16+(16-fr[1]);
-        g.save();if(info.st==="dead")g.globalAlpha=.45;
-        blitSpr(g,im[sd.img],sx,sy,fr[0],fr[1],XS[i]+8-(fr[0]>>1),38-fr[1]);
+        g.save();if(info.st==="dead")g.globalAlpha=.4;
+        for(let k=0;k<5;k++){
+          const cx=14+k*29+8;
+          blitSpr(g,im[sd.img],sx,sy,fr[0],fr[1],cx-(fr[0]>>1),y+16-fr[1]);
+        }
         g.restore();
       }
     }
-  });
+    /* رقم القطعة */
+    g.fillStyle="rgba(10,7,3,.62)";g.fillRect(2,y+3,8,11);
+    g.fillStyle="#f3d98b";g.font="8px sans-serif";g.textAlign="center";g.textBaseline="middle";
+    g.fillText(ar(i+1),6,y+9.5);
+    g.textAlign="left";g.textBaseline="alphabetic";
+  }
+  /* حدود الحقل الكبير */
+  g.strokeStyle="rgba(40,26,8,.35)";g.lineWidth=1;g.strokeRect(9.5,12.5,152,58);
   g.setTransform(1,0,0,1,0,0);
+}
+
+/* ===== v69 · قسم تعلم الزراعة جوّه شاشة الأرض ===== */
+const FARM_LESSONS=[
+  {id:"land",t:"الأرض والمقاسات",ic:"crops:10",
+   lines:["الفدان = ٢٤ قيراط، والقيراط = ٢٤ سهم.","القيراط = ١٧٥ م² تقريبًا، يعني الفدان ٤٢٠٠ م².","أرضك دلوقتي ٣ قراريط = ١/٨ فدان = ٥٢٥ م²."],
+   doc:null},
+  {id:"soil",t:"التربة",ic:"soil",
+   lines:["الطينية: تمسك الماء كويس وتتأخر في الري، بس الجذور بتتعب لو غرقت.","الرملية: تصرّف الماء بسرعة، فتحتاج ري وتسميد أكتر.","الطميية: خليط الأحلام — بتوصل للجذور هوا وماء في نفس الوقت.","القمح والبرسيم بيرتاحوا في الطميية، والبطاطس بتحب الرملية."],
+   doc:null},
+  {id:"water",t:"الري",ic:"well",
+   lines:["في الشتاء: القمح والبرسيم ري كل ٢–٣ أسابيع، والبطاطس كل ١٠–١٤ يوم.","في الصيف: الذرة والقطن كل ٧–١٠ أيام، لأن الأرض بتعطش أسرع.","الري الزيادة بيخنق الجذور وبيغسل السماد — مش كل ما تسقي أكتر تطلع أحسن."],
+   doc:"cur-sci-water",docName:"دورة الماء في الطبيعة"},
+  {id:"season",t:"المواسم",ic:"crops:4",
+   lines:["الشتاء (نوفمبر–أبريل): قمح، برسيم، بنجر سكر، كرنب، قرنبيط، بطاطس.","الصيف (مايو–سبتمبر): ذرة، قطن، بامية، يقطين.","الخريف: طماطم.","زراعة محصول في غير موسمه بتنزّل إنتاجه ٤٠٪."],
+   doc:"cur-geo-climate",docName:"الأقاليم المناخية"},
+  {id:"grow",t:"نمو النبات",ic:"crops:8",
+   lines:["البذرة → ٤ مراحل نمو → الحصاد.","الماء والدفا هما اللي بيمشّوا المراحل، وكل محصول ليه سرعته.","لو الزرع عطش مرة، صحته تنزل، والإنتاج بيقل معاها."],
+   doc:"cur-sci-cell",docName:"الخلية: وحدة بناء الجسم"},
+  {id:"pest",t:"الآفات",ic:"crops:1",
+   lines:["أشهر آفات مصر: دودة ورق القطن، دودة الحشد الخريفية في الذرة، التوتا أبسلوتا في الطماطم، المن، وصدأ القمح.","الآفة بتنزّل المحصول، مش بتموّته — يعني بتخسر جزء من الحصاد.","الوقاية أرخص من العلاج: دورة زراعية وري منتظم بيقللوا ظهورها."],
+   doc:null},
+  {id:"rot",t:"الدورة الزراعية",ic:"crops:0",
+   lines:["بعد القمح ازرع برسيم أو أي بقوليات: بترجّع النيتروجين للأرض.","تكرار نفس العائلة على نفس القطعة بيجيب آفات وبيقلل المحصول.","القاعدة العملية: مانزرعش نفس العائلة مرتين ورا بعض في نفس القيراط."],
+   doc:null},
+];
+function lessonIcon(ic){
+  if(ic==="soil")return soilBox("loam",true,3);
+  if(ic==="well")return '<i class="spr" style="width:40px;height:50px;background-image:var(--spr-well);background-size:40px 50px"></i>';
+  return sprBox(ic,4,3);
+}
+function renderLearn(){
+  const box=$("#fmPaneLearn");if(!box)return;
+  box.innerHTML='<div class="panel lintro"><div class="hlabel">مدرسة الحقل · تعلم الزراعة</div><div class="fm-line">سبع دروس قصيرة على قد أرضك: المقاسات، التربة، الري، المواسم، نمو النبات، الآفات، والدورة الزراعية. اللي ليه درس في المنهج بتلاقي زرار يفتحه.</div></div>'+
+    FARM_LESSONS.map((l,i)=>{
+      const art=lessonIcon(l.ic);
+      return '<div class="lesson"><div class="lhead"><span class="lic">'+art+'</span><span class="ltt"><b>'+ar(i+1)+'. '+l.t+'</b></span></div>'+
+        '<ul class="llines">'+l.lines.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+        (l.doc?'<button class="lbtn" type="button" data-doc="'+l.doc+'">افتح الدرس في المنهج · '+l.docName+'</button>':'<div class="lnodoc">مفيش درس مرتبط في المنهج لسه</div>')+
+        '</div>';
+    }).join("");
+  box.querySelectorAll(".lbtn").forEach(b=>{
+    b.onclick=()=>{try{openDocument(b.getAttribute("data-doc"))}catch(e){toast("الدرس مش مفتوح لسه في المنهج","bad")}};
+  });
 }
 
 let farmPlotIdx=-1;function openFarm(){showScreen("farm"),renderFarm()}function updateFarmDot(){const e=$("#farmBtn");if(!e)return;const t=farmState().plots.some(e=>{if(!e)return!1;const t=plotInfo(e);return"ready"===t.st||t.needWater});e.classList.toggle("has",!!t)}function farmSoilWord(t){return SOIL_AR[t]||"طميية"}
@@ -136,11 +209,51 @@ function stageWord(i){
   if(i.st==="ready")return"جاهز";
   return i.needWater?"عطشان":"نمو "+ar(cropStage(i)+1)+"/٥";
 }
+/* ===== v69 · شاشة الأرض الزراعية — قطع (قراريط) في سطور + تعلم الزراعة ===== */
+const QIRAT_M2=175.03, SAHM_M2=7.29, FEDDAN_QIRAT=24;
+function farmArea(){
+  const f=farmState(),n=f.plots.length;
+  let a=n,b=FEDDAN_QIRAT;while(a>1&&b>1&&a%b===0){a/=b;b=1}
+  const g=(x,y)=>{let p=x,q=y,r;while(q){r=p%q;p=q;q=r}return[x/p,y/p]};
+  const fr=g(n,FEDDAN_QIRAT);
+  return {n,m2:Math.round(n*QIRAT_M2),num:fr[0],den:fr[1]};
+}
+function areaLine(){
+  const a=farmArea();
+  return ar(a.n)+" قراريط · "+ar(a.m2)+" م² · "+ar(a.num)+"/"+ar(a.den)+" فدان";
+}
+function arNum(s){
+  const M={"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9};
+  let out="";for(const ch of String(s||"")){if(ch in M)out+=M[ch];else if(/[0-9]/.test(ch))out+=ch}
+  return out?parseInt(out,10):0;
+}
+function rowsOf(crop){
+  const cm=arNum(crop&&crop.spacing)||20;
+  return Math.max(6,Math.round(600/cm));
+}
+function farmSoilWord(t){return SOIL_AR[t]||"طميية"}
+function stageWord(i){
+  if(!i||i.st==="empty")return"فاضي";
+  if(i.st==="dead")return"ضاع";
+  if(i.st==="ready")return"جاهز";
+  return i.needWater?"عطشان":"نمو "+ar(cropStage(i)+1)+"/٥";
+}
+let FM_TAB="land";
+function setFarmTab(t){
+  FM_TAB=t;
+  const l=$("#fmPaneLand"),k=$("#fmPaneLearn");
+  if(l)l.hidden=t!=="land";
+  if(k)k.hidden=t!=="learn";
+  document.querySelectorAll("#fmTabs .fmtab").forEach(b=>b.classList.toggle("on",b.getAttribute("data-fmtab")===t));
+  if(t==="learn")renderLearn();
+}
 function renderFarm(){
   const f=farmState(),box=$("#fmPlots");
   if(box){box.innerHTML="";f.plots.forEach((p,i)=>box.appendChild(plotCard(p,i)))}
   const infos=f.plots.map(p=>p?plotInfo(p):null);
   const ready=infos.filter(x=>x&&x.st==="ready").length,grow=infos.filter(x=>x&&x.st==="grow").length;
+  const area=$("#fmArea");
+  if(area)area.innerHTML='<div class="arw"><span class="arw-i">'+ar(f.plots.length)+'</span><span class="arw-t"><b>'+areaLine()+'</b><span>القيراط ١٧٥ م² · ٢٤ سهم — والفدان ٢٤ قيراط</span></span></div>';
   const hud=$("#fmHud");
   if(hud)hud.innerHTML='<span class="hz">الموسم <b>'+seasonName()+'</b></span><span class="hz">في الأرض <b>'+ar(grow)+'</b> · جاهز للحصاد <b>'+ar(ready)+'</b></span>';
   const sum=$("#fmSummary");
@@ -154,7 +267,9 @@ function renderFarm(){
     sea.innerHTML='<div class="hlabel">المتاح تزرعه دلوقتي · '+seasonName()+'</div><div class="fchips">'+(av.length?av.map(c=>'<span class="fchip">'+sprBox(cropArt(c.id),4,3)+'<b>'+c.name+'</b></span>').join(""):'<span class="fm-line">مفيش محصول في موسمه</span>')+'</div><div class="fsteps"><b>ازرع</b> ← <b>اسقي</b> ← <b>احصد</b> · كل خطوة فيها سؤال قصير</div>';
   }
   const tips=$("#fmTips");
-  if(tips)tips.innerHTML='<div class="hlabel">قواعد الأرض</div><div class="fm-line">لكل محصول موسم وفاصل ري. زراعة في غير الموسم تنزّل الإنتاج ٤٠٪. لو فات الري مرة صحة الزرع تنزل ٣٠، ولو وصلت صفر المحصول يضيع. الحصاد يدخل طعام للمدينة وبذور وفرصة كارت.</div><div class="hlabel" style="margin-top:7px">التربة في الأحواض</div><div class="fm-line">الطميية الأحسن للجذور، الطينية بتمسك الماء، والرملية خفيفة بتحتاج ري أكتر — والأرض المسقية بتبان غامقة.</div><div class="soilkey">'+SOIL_TYPES.map(t=>'<span>'+soilBox(t,true,2)+farmSoilWord(t)+'</span>').join("")+'</div>';
+  if(tips)tips.innerHTML='<div class="hlabel">قواعد الأرض</div><div class="fm-line">لكل محصول موسم وفاصل ري. زراعة في غير الموسم تنزّل الإنتاج ٤٠٪. لو فات الري مرة صحة الزرع تنزل ٣٠، ولو وصلت صفر المحصول يضيع. الحصاد يدخل طعام للمدينة وبذور وفرصة كارت.</div><div class="hlabel" style="margin-top:7px">التربة في القطع</div><div class="fm-line">الطميية الأحسن للجذور، الطينية بتمسك الماء، والرملية خفيفة بتحتاج ري أكتر — والأرض المسقية بتبان غامقة.</div><div class="soilkey">'+SOIL_TYPES.map(t=>'<span>'+soilBox(t,true,2)+farmSoilWord(t)+'</span>').join("")+'</div>';
+  document.querySelectorAll("#fmTabs .fmtab").forEach(b=>{b.onclick=()=>setFarmTab(b.getAttribute("data-fmtab"))});
+  setFarmTab(FM_TAB);
   drawField();
   updateFarmDot();
 }
@@ -163,32 +278,35 @@ function plotCard(p,i){
   const soil=plotSoil(i),info=p?plotInfo(p):{st:"empty"},crop=info.crop||null;
   const art=cropArt(crop?crop.id:"wheat"),st=cropStage(info);
   const wet=crop?(info.st!=="dead"&&!info.needWater):false;
+  const name="قيراط "+ar(i+1);
+  const sub=ar(Math.round(QIRAT_M2))+" م² · "+ar(24)+" سهم";
   const icon='<div class="pico2"><span class="soil">'+soilBox(soil,wet,3)+'</span><span class="crp'+(info.st==="dead"?" gone":"")+'">'+sprBox(art,st,3)+'</span></div>';
   const top='<div class="ptop"><span class="soilchip">'+farmSoilWord(soil)+'</span><span class="stagechip">'+stageWord(info)+'</span></div>';
   if(info.st==="empty"){
-    d.innerHTML=top+'<div class="pico2"><span class="soil">'+soilBox(soil,false,3)+'</span></div><div class="pnm">حوض '+ar(i+1)+'</div><div class="pst">فاضي · مستني بذرة</div><button class="pbtn main" type="button">ازرع</button>';
+    d.innerHTML=top+'<div class="pico2"><span class="soil">'+soilBox(soil,false,3)+'</span></div><div class="pnm">'+name+'</div><div class="pst">'+sub+' · فاضي</div><button class="pbtn main" type="button">ازرع</button>';
     d.querySelector(".pbtn").onclick=()=>openCropSheet(i);return d;
   }
   if(info.st==="dead"){
     d.classList.add("dead");
-    d.innerHTML=top+icon+'<div class="pnm">'+crop.name+'</div><div class="pst">المحصول ضاع من العطش</div><button class="pbtn" type="button">اقلع</button>';
+    d.innerHTML=top+icon+'<div class="pnm">'+crop.name+'</div><div class="pst">المحصول ضاع من العطش · '+name+'</div><button class="pbtn" type="button">اقلع</button>';
     d.querySelector(".pbtn").onclick=()=>{farmState().plots[i]=null;save();renderFarm()};return d;
   }
   const prog=Math.max(2,Math.min(100,Math.round(100*(info.age||0)/(info.growMs||1))));
+  const rowsLine='≈'+ar(rowsOf(crop))+' سطر في القيراط · مسافة '+crop.spacing;
   if(info.st==="ready"){
     d.classList.add("ready");
-    d.innerHTML=top+'<div class="pico2"><span class="soil">'+soilBox(soil,wet,3)+'</span><span class="crp">'+sprBox(art,st,3)+'</span><span class="prod">'+sprBox(art,5,2)+'</span></div>'+'<div class="pnm">'+crop.name+'</div><div class="pst">جاهز للحصاد · صحة '+ar(info.health)+'٪</div><div class="pbar"><i style="width:100%"></i></div><div class="pbar hp"><i style="width:'+info.health+'%"></i></div><button class="pbtn main" type="button">احصد</button>';
+    d.innerHTML=top+'<div class="pico2"><span class="soil">'+soilBox(soil,wet,3)+'</span><span class="crp">'+sprBox(art,st,3)+'</span><span class="prod">'+sprBox(art,5,2)+'</span></div>'+'<div class="pnm">'+crop.name+'</div><div class="pst">جاهز للحصاد · صحة '+ar(info.health)+'٪</div><div class="prows">'+rowsLine+'</div><div class="pbar"><i style="width:100%"></i></div><div class="pbar hp"><i style="width:'+info.health+'%"></i></div><button class="pbtn main" type="button">احصد</button>';
     d.querySelector(".pbtn").onclick=()=>harvestTap(i);return d;
   }
   if(info.needWater)d.classList.add("need");
-  d.innerHTML=top+icon+'<div class="pnm">'+crop.name+'</div><div class="pst">'+(info.needWater?"عطشان · اسقي":"باقي "+fmtLeft(info.left))+'</div><div class="pbar"><i style="width:'+prog+'%"></i></div><div class="pbar hp"><i style="width:'+info.health+'%"></i></div><button class="pbtn'+(info.needWater?" main":"")+'" type="button">اسقي</button>';
+  d.innerHTML=top+icon+'<div class="pnm">'+crop.name+'</div><div class="pst">'+(info.needWater?"عطشان · اسقي":"باقي "+fmtLeft(info.left))+'</div><div class="prows">'+rowsLine+'</div><div class="pbar"><i style="width:'+prog+'%"></i></div><div class="pbar hp"><i style="width:'+info.health+'%"></i></div><button class="pbtn'+(info.needWater?" main":"")+'" type="button">اسقي</button>';
   d.querySelector(".pbtn").onclick=()=>waterTap(i);
   return d;
 }
 function openCropSheet(i){
   farmPlotIdx=i;
   const f=farmState(),box=$("#cropBox");if(!box)return;
-  box.innerHTML='<div class="sh-title">اختار محصول للحوض '+ar(i+1)+' · '+farmSoilWord(plotSoil(i))+'</div><div class="sh-note">الموسم دلوقتي '+seasonName()+'. الزرع في غير موقعه بينزل إنتاجه ٤٠٪.</div><div id="cropList"></div><button class="btn block" id="cropClose" type="button" style="margin-top:4px">إلغاء</button>';
+  box.innerHTML='<div class="sh-title">اختار محصول للقيراط '+ar(i+1)+' · '+farmSoilWord(plotSoil(i))+'</div><div class="sh-note">القيراط '+ar(Math.round(QIRAT_M2))+' م² (٢٤ سهم). الموسم دلوقتي '+seasonName()+'، والزرع في غير موقعه بينزل إنتاجه ٤٠٪.</div><div id="cropList"></div><button class="btn block" id="cropClose" type="button" style="margin-top:4px">إلغاء</button>';
   const list=box.querySelector("#cropList");
   FARM_CROPS.forEach(c=>{
     const inS=cropInSeason(c),have=f.seeds[c.id]||0,canBuy=(S.res.gold||0)>=c.seedCost;
