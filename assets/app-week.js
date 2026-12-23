@@ -83,16 +83,15 @@
     var total = (d.board || []).length;
     var gap = Number(me.gap) || 0;
     var head, main, sub;
+    head = ar(d.prize_gold) + " ذهب للفايز";
     if (rank === 1) {
-      head = "المركز الأول";
       main = "فصلك الأول في المدرسة 🏆";
       sub = "فصلك عامل " + ar(me.points) + " نقطة الأسبوع ده";
     } else {
-      head = "المركز " + ar(rank) + (total ? " من " + ar(total) : "");
       main = "فصلك في المركز " + ar(rank) + (total ? " من " + ar(total) : "");
       sub = "ناقصكم " + ar(gap) + " نقطة تعدّوا " + (me.above_name || "اللي فوقكم");
     }
-    var extra = "نقاطك " + ar(me.my_points) + " · الجايزة " + ar(d.prize_gold) + " ذهب";
+    var extra = "نقاطك " + ar(me.my_points) + " الأسبوع ده";
 
     if (!card || !document.body.contains(card)) buildCard();
     if (!card) return;
