@@ -391,20 +391,23 @@
     box.innerHTML = "";
     var wrap = el("div", "mpanel");
     wrap.style.margin = "8px 10px";
+    var catchupNow = !!(d.catchup && !d.catchup.done && d.catchup.day === yesterday());
+    var canStart = !!(d.done || catchupNow || windowOpen());
     var st;
     if (d.done) st = "خلصت تحدي النهارده · شوف نتيجتك";
-    else if (d.catchup && !d.catchup.done && d.catchup.day === yesterday()) st = "عندك مهمة تعويض من امبارح";
+    else if (catchupNow) st = "عندك مهمة تعويض من امبارح";
     else if (windowOpen()) st = "٥ أسئلة · محاولة واحدة · لحد ١٢ بالليل";
-    else st = "بيفتح ٣ العصر";
+    else st = "بيفتح ٣ العصر — استنى الميعاد";
     wrap.appendChild(el("div", "dy-note", "تحدي اليوم"));
-    var b1 = el("div", "dy-big", d.done ? "خلص" : "جاهز");
+    var b1 = el("div", "dy-big", d.done ? "خلص" : (canStart ? "جاهز" : "مقفول"));
     b1.style.margin = "4px 0";
     wrap.appendChild(b1);
     wrap.appendChild(el("div", "dy-note", st));
-    var b = el("button", "dy-btn gold", d.done ? "شوف النتيجة" : "ابدأ");
+    var b = el("button", "dy-btn gold", d.done ? "شوف النتيجة" : (canStart ? "ابدأ" : "بيفتح ٣ العصر"));
     b.type = "button";
     b.style.marginTop = "8px";
-    b.onclick = open;
+    if (!canStart) { b.disabled = true; b.style.opacity = "0.55"; b.style.cursor = "default"; }
+    else b.onclick = open;
     wrap.appendChild(b);
     box.appendChild(wrap);
   }
