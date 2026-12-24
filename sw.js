@@ -2,7 +2,7 @@
  أول ما اللعبة تفتح مرة، بنخزّن الصفحة وملفاتها. لو النت قطع، الصفحة
  والوثائق اللي اتفتحت بتفتح من الكاش. أي تحديث جديد بياخد مكانه أول ما
  النت يرجع (network-first للصفحة). */
-var CACHE = "madina-v4";
+var CACHE = "madina-v5";
 var CORE = [
  "madina-city.html",
  "assets/app.css",
