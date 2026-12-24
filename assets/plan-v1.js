@@ -215,3 +215,100 @@
   }
   setInterval(markMe, 1200);
 })();
+
+/* ===== الحلقة اليومية + التكرار المتباعد (١/٣/٧/١٤) — دفعة ١ =====
+   بتحسب مراجعة النهاردة من الجدول reviews (server: student_review_due)،
+   وبتحفظ نتيجة كل سؤال عبر student_review_sync.
+   القواعد: ٥ أسئلة في اليوم · ٦٠٪ من درس اليوم و٤٠٪ مراجعة · محاولة واحدة · بدون مؤقت.
+   التاريخ: ٢٤ ديسمبر ٢٠٢٦ */
+(function(){
+  "use strict";
+  if (window.MADINA_REVIEW) return;
+  var SB = "https://vocrgfaeemyacgmukkxp.supabase.co";
+  var KEY = "sb_publishable_p_S4Zaqf6tDcTMt2QAx6nA_M0evM0Pl";
+  var INTERVALS = [1, 3, 7, 14];
+  var DAILY_N = 5, SHARE_TODAY = 0.6;
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function ar(n){ return String(Math.round(Number(n)||0)).replace(/[0-9]/g, function(d){ return AR[+d]; }); }
+  function tok(){
+    try{
+      var s = JSON.parse(localStorage.getItem("madina_student_v1") || "null");
+      return (s && s.token) || "";
+    }catch(e){ return ""; }
+  }
+  function rpc(name, body){
+    var t = tok();
+    if (!t) return Promise.resolve({ok:false, why:"no_student"});
+    return fetch(SB + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json"},
+      body: JSON.stringify(body || {})
+    }).then(function(r){
+      if (!r.ok) throw new Error("http_" + r.status);
+      return r.json();
+    });
+  }
+  function nextStage(stage, correct){
+    var s = Math.max(1, Math.min(INTERVALS.length, Number(stage) || 1));
+    return correct ? s + 1 : Math.max(1, s - 1);
+  }
+  function dueAfter(stage, today){
+    var d = new Date(today || Date.now());
+    var days = INTERVALS[Math.min(stage, INTERVALS.length) - 1] || 1;
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+  function due(){
+    return rpc("student_review_due", {p_token: tok()})
+      .then(function(rows){ return Array.isArray(rows) ? rows : []; })
+      .catch(function(){ return []; });
+  }
+  function record(docId, qIndex, correct, prev){
+    prev = prev || {};
+    var stage = nextStage(prev.stage || 1, !!correct);
+    var item = {
+      doc: docId,
+      q: Number(qIndex),
+      stage: stage,
+      due: dueAfter(stage),
+      wrong: (Number(prev.wrong_count) || 0) + (correct ? 0 : 1),
+      right: (Number(prev.right_count) || 0) + (correct ? 1 : 0),
+      graduated: stage > INTERVALS.length
+    };
+    return rpc("student_review_sync", {p_token: tok(), p_items: [item]})
+      .then(function(){ return item; })
+      .catch(function(){ return item; });
+  }
+  function plan(todayCount){
+    return due().then(function(list){
+      var reviewN = Math.min(list.length, Math.max(0, Math.round(DAILY_N * (1 - SHARE_TODAY))));
+      var todayN = Math.min(Number(todayCount) || DAILY_N, DAILY_N - reviewN);
+      if (reviewN + todayN < DAILY_N) todayN = DAILY_N - reviewN;
+      return {total: DAILY_N, today: todayN, review: reviewN, dueItems: list.slice(0, reviewN), dueAll: list.length};
+    });
+  }
+  function paint(){
+    var panel = document.querySelector("#tahBoard .panel");
+    if (!panel) return;
+    var box = document.getElementById("planDaily");
+    if (!box){
+      box = document.createElement("div");
+      box.id = "planDaily";
+      box.className = "plan-cap";
+      panel.insertBefore(box, panel.firstChild);
+    }
+    if (!tok()){ box.textContent = "الحلقة اليومية: ٥ أسئلة (٣ من درس النهاردة + ٢ مراجعة) — ادخل بكودك عشان نجهّز المراجعة."; return; }
+    due().then(function(list){
+      var reviewN = Math.min(list.length, 2);
+      box.textContent = "الحلقة اليومية: ٥ أسئلة · " + ar(DAILY_N - reviewN) + " من درس النهاردة و" + ar(reviewN) + " مراجعة" +
+        (list.length ? " · عندك " + ar(list.length) + " سؤال جاهز للمراجعة النهاردة" : " · مفيش مراجعة مستحقة النهاردة");
+    });
+  }
+  window.MADINA_REVIEW = {
+    due: due, record: record, plan: plan, paint: paint,
+    intervals: INTERVALS.slice(), nextStage: nextStage, dueAfter: dueAfter, size: DAILY_N
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint);
+  else paint();
+  setInterval(paint, 20000);
+})();
