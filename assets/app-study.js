@@ -155,35 +155,19 @@
         '<div class="sd-who"><div class="sd-book" id="sdBook"></div><div class="sd-title" id="sdTitle"></div></div>' +
         '<div class="sd-prog"><div class="sd-track"><i id="sdFill"></i></div>' +
           '<div class="sd-pct"><span id="sdPct">٠٪</span><small id="sdPos"></small></div></div>' +
-        '<button class="sd-stop" id="sdStop" type="button" data-act="stop" aria-label="إيقاف المؤقت">' + ICON.stop + '<b>إيقاف</b></button>' +
         '<button class="sd-exit" id="sdExit" type="button" aria-label="خروج وحفظ — هيحفظ مكانك في الدرس ويقفل الشاشة" title="هيحفظ مكانك في الدرس ويقفل الشاشة">' + ICON.exit + '<b class="sd-exit-long">خروج وحفظ</b><b class="sd-exit-short">خروج</b></button>' +
+        '<button class="sd-more" id="sdMore" type="button" data-act="more" aria-label="أدوات المذاكرة" title="أدوات المذاكرة">' + ICON.dots + '</button>' +
       '</div>' +
       '<div class="sd-main">' +
         '<div class="sd-content" id="sdScroll"><article class="sd-page" id="sdPage"></article></div>' +
-        '<aside class="sd-rail" id="sdRail">' +
-          '<button class="sd-tool" type="button" data-act="note">' + ICON.pen + '<span>تحديد<br>وملاحظة</span></button>' +
-          '<button class="sd-tool" type="button" data-act="quiz">' + ICON.help + '<span>اختبر<br>نفسك</span><i class="sd-badge" id="sdQuizBadge" hidden></i></button>' +
-          '<button class="sd-tool" type="button" data-act="ask">' + ICON.flag + '<span>مش<br>فاهم</span><i class="sd-badge" id="sdAskBadge" hidden></i></button>' +
-          '<button class="sd-tool" type="button" data-act="timer" id="sdTimerTool">' + ICON.clock + '<b class="sd-clock" id="sdClock">٢٥:٠٠</b><span>مؤقت</span></button>' +
-          '<button class="sd-tool more" type="button" data-act="more">' + ICON.dots + '<span>المزيد</span></button>' +
-        '</aside>' +
-      '</div>' +
-      '<div class="sd-bar" id="sdBar">' +
-        '<button class="sd-mini" type="button" data-act="note">' + ICON.pen + '<span>تحديد</span></button>' +
-        '<button class="sd-mini" type="button" data-act="quiz">' + ICON.help + '<span>اختبر</span></button>' +
-        '<button class="sd-mini" type="button" data-act="ask">' + ICON.flag + '<span>مش فاهم</span><i class="sd-badge" id="sdAskBadge2" hidden></i></button>' +
-        '<button class="sd-mini" type="button" data-act="timer" id="sdTimerMini">' + ICON.clock + '<span id="sdClock2">٢٥:٠٠</span></button>' +
-        '<button class="sd-mini more" type="button" data-act="more">' + ICON.dots + '<span>المزيد</span></button>' +
-      '</div>' +
       '<div class="sd-veil" id="sdVeil"></div>' +
       '<div class="sd-sheetwrap"><div class="sd-sheet" id="sdSheet"><div class="grab"></div><div id="sdSheetBody"></div></div></div>';
     document.body.appendChild(root);
 
     E = {
-      exit: $("#sdExit"), fill: $("#sdFill"), pct: $("#sdPct"), pos: $("#sdPos"), stop: $("#sdStop"),
+      exit: $("#sdExit"), more: $("#sdMore"), fill: $("#sdFill"), pct: $("#sdPct"), pos: $("#sdPos"),
       book: $("#sdBook"), title: $("#sdTitle"), scroll: $("#sdScroll"), page: $("#sdPage"),
-      rail: $("#sdRail"), bar: $("#sdBar"), clock: $("#sdClock"), clock2: $("#sdClock2"),
-      timerTool: $("#sdTimerTool"), timerMini: $("#sdTimerMini"),
+      clock: null, clock2: null, timerTool: null, timerMini: null,
       veil: $("#sdVeil"), sheet: $("#sdSheet"), sheetBody: $("#sdSheetBody"),
       quizBadge: $("#sdQuizBadge"), askBadge: $("#sdAskBadge"), askBadge2: $("#sdAskBadge2")
     };
@@ -237,8 +221,6 @@
     /* آخر الصفحة */
     h += summaryHTML(doc);
     loadSummaries();
-    var dueNow = revDue().length;
-    if (dueNow) h += '<div class="sd-revpill"><button type="button" data-revpill="1">راجع غلطك — ' + ar(dueNow) + " مستنية</button></div>";
     if (stamped) {
       h += '<div class="sd-foot"><div class="sd-next done"><div><small>الوثيقة دي مختمة</small><b>رجعت تراجعها — تمام</b></div>' +
         '<button type="button" data-foot="quiz">اختبر نفسك</button></div></div>';
@@ -255,23 +237,6 @@
     for (var k = 0; k < ps.length; k++) {
       ps[k].addEventListener("click", onParaClick);
     }
-    /* شارة المراجعة: بنحسبها بعد الرسم عشان لو البيانات لسه بتتحمّل */
-    setTimeout(function () {
-      try {
-        var n = revDue().length;
-        if (!n || !E.page || E.page.querySelector("[data-revpill]")) return;
-        var foot = E.page.querySelector(".sd-foot");
-        var box = document.createElement("div");
-        box.className = "sd-revpill";
-        box.innerHTML = '<button type="button" data-revpill="1">راجع غلطك — ' + ar(n) + " مستنية</button>";
-        if (foot && foot.parentNode) foot.parentNode.insertBefore(box, foot);
-        else E.page.appendChild(box);
-        var btn = box.querySelector("[data-revpill]");
-        if (btn) btn.addEventListener("click", function () { openReview(); });
-      } catch (e) {}
-    }, 60);
-    var rp = E.page.querySelector("[data-revpill]");
-    if (rp) rp.addEventListener("click", function () { openReview(); });
     E.page.querySelectorAll("[data-foot]").forEach(function (b) {
       b.addEventListener("click", function () {
         if (b.getAttribute("data-foot") === "start") startQuestions();
@@ -789,7 +754,10 @@
     var mins = Math.round((s.secs[cur.id] || 0) / 60);
     var dueN = revDue().length;
     return "<h2>أدوات المذاكرة</h2>" +
-      (compact ? "" : row("timer", ICON.clock, "مؤقت ٢٥ دقيقة", timer.running ? "شغال دلوقتي · دوس توقفه" : "جلسة مذاكرة واحدة")) +
+      row("note", ICON.pen, "تحديد وملاحظة", "علّم على فقرة واكتب ملاحظة") +
+      row("quiz", ICON.help, "اختبر نفسك", "أسئلة سريعة على الدرس") +
+      row("ask", ICON.flag, "مش فاهم", "علّم على اللي محتاج شرح") +
+      row("timer", ICON.clock, "مؤقت ٢٥ دقيقة", timer.running ? "شغال دلوقتي · دوس توقفه" : "جلسة مذاكرة واحدة") +
       row("speak", speakOn ? ICON.stop : ICON.sound, speakOn ? "وقّف القراءة" : "اسمع الدرس", speakOn ? "بيقرأ دلوقتي" : "صوت من المتصفح — مجاني") +
       row("rev", ICON.rev, "راجع غلطك", dueN ? ar(dueN) + " مستنية النهاردة" : "مفيش حاجة النهاردة", dueN ? ar(dueN) : "") +
       row("night", ICON.moon, "وضع ليلي", s.night ? "مشغّل — الصفحة أغمق" : "مطفي", s.night ? "شغال" : "") +
@@ -820,6 +788,9 @@
         var a = b.getAttribute("data-more");
         var s = ST();
         if (a === "close") { closeSheet(); closeModal(); return; }
+        if (a === "note") { closeSheet(); closeModal(); actNote(); return; }
+        if (a === "ask") { closeSheet(); closeModal(); actAsk(); return; }
+        if (a === "quiz") { closeSheet(); closeModal(); startQuiz(); return; }
         if (a === "timer") { toggleTimer(); closeSheet(); closeModal(); return; }
         if (a === "night") {
           s.night = !s.night; persist();

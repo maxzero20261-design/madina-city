@@ -375,3 +375,19 @@ body.sd-studying .topbar{display:none !important}
 .sd-sum h3 svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
 .sd-sum ul{margin:0;padding-inline-start:16px;display:flex;flex-direction:column;gap:6px}
 .sd-sum li{font-size:12.5px;line-height:1.6;opacity:.92}
+
+/* ===== الدرس النضيف: زرار أدوات واحد في الهيدر ===== */
+.sd-more{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  width:38px;height:38px;padding:0;border-radius:10px;cursor:pointer;
+  background:var(--ink-2);border:1px solid var(--line);color:var(--sand);
+  -webkit-tap-highlight-color:transparent;
+}
+.sd-more svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.sd-more:hover{background:var(--ink-4);border-color:var(--gold);color:var(--gold-soft)}
+.sd-more:active{transform:scale(.96)}
+/* الشريط الجانبي وشريط الأدوات السفلي اتشالوا من الدرس */
+.sd-rail,.sd-bar{display:none!important}
+@media (max-width:900px){
+  .sd-more{width:40px;height:40px}
+}
