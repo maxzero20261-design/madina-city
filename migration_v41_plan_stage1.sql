@@ -1,0 +1,126 @@
+-- =====================================================================
+-- migration_v41_plan_stage1.sql
+-- مدينة العلم — المرحلة الأولى من خطة التنفيذ (٢٤ ديسمبر ٢٠٢٦)
+--
+-- ⚠️ حالة الملف: مسودة مراجعة — **متشغّلتش**.
+--    السبب: التنفيذ اتعمل من غير صلاحية قراءة schema القاعدة (الـ anon key
+--    بيرجّع 401 على /rest/v1/). أسماء الجداول والأعمدة تحت مأخوذة من
+--    استدعاءات العميل في assets/app1.js، ومحتاجة تتأكد على القاعدة الفعلية
+--    قبل التشغيل. المتغيرات المشكوك فيها معلّمة بـ TODO.
+--
+-- اللي بيعمله الملف (اتجاهين):
+--   ١) XP مرة واحدة لكل سؤال — منع احتساب نفس السؤال أكتر من مرة.
+--   ٢) الدوري الصغير — الدالة ترجّع ٣٠ لاعب من نفس شريحة المستوى
+--      بدل ترتيب عام، والاسم مستعار (العميل بيخفي الأسماء كمان).
+--
+-- اللي **مش** في الملف: حذف أي بيانات. كله إضافي (index + function).
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- ٠) قبل أي حاجة: اقرا الشكل الفعلي
+-- ---------------------------------------------------------------------
+-- شغّل الاستعلامات دي الأول وعدّل الأسماء اللي تحت لو مختلفة:
+--
+--   select table_name, column_name, data_type
+--     from information_schema.columns
+--    where table_schema = 'public'
+--      and table_name in ('attempts','students','student_sessions','econ_ledger')
+--    order by table_name, ordinal_position;
+--
+--   select p.proname, pg_get_function_identity_arguments(p.oid) as args
+--     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+--    where n.nspname = 'public'
+--      and p.proname in ('class_leaderboard','push_attempts',
+--                        'student_econ_claim','student_econ_credit');
+--
+-- الأسماء المستخدمة تحت (TODO): attempts(student_id, doc_id, question_id).
+
+-- ---------------------------------------------------------------------
+-- ١) XP مرة واحدة لكل سؤال
+-- ---------------------------------------------------------------------
+-- الفكرة: نفس (الطالب + الوثيقة + السؤال) يتسجل مرة واحدة. أي إعادة
+-- إجابة بتتسجل في attempts للتحليل، لكن مش بتولّد XP تاني.
+--
+-- ملاحظة: العميل بقى بيمنع تكرار نفس المرجع (ref) في econCredit قبل
+-- ما يبعت الطلب (assets/app1.js — planSeenHas/planSeenMark). القيد هنا
+-- هو الحماية على مستوى القاعدة لو حد نادى الـRPC مباشرة.
+
+-- فهرس فريد اختياري — شيل التعليق بعد التأكد من أسماء الأعمدة:
+-- create unique index if not exists attempts_student_doc_q_uniq
+--   on public.attempts (student_id, doc_id, question_id);
+
+-- ولو الـXP بيتحسب من جدول ledger بالمرجع:
+-- create unique index if not exists econ_ledger_ref_uniq
+--   on public.econ_ledger (student_id, kind, ref)
+--   where ref is not null and kind in ('xp','answer');
+
+-- ---------------------------------------------------------------------
+-- ٢) الدوري الصغير (٣٠ لاعب متقاربين)
+-- ---------------------------------------------------------------------
+-- المطلوب: بدل ما الدالة ترجّع ترتيب عام بالاسم، ترجّع شريحة واحدة
+-- (bucket) فيها ٣٠ لاعب حول مركز الطالب، والاسم مستعار.
+--
+-- ده بديل مقترح لدالة class_leaderboard. **متعملش replace عليها** قبل
+-- ما تتأكد إن مفيش حاجة تانية بتناديها؛ الأفضل تضيف دالة جديدة
+-- class_league وتسيب القديمة لحد ما العميل يتحوّل.
+
+-- create or replace function public.class_league(p_token uuid, p_size int default 30)
+-- returns jsonb
+-- language plpgsql
+-- security definer
+-- as $$
+-- declare
+--   v_me   uuid;
+--   v_rank int;
+--   v_lo   int;
+--   v_hi   int;
+--   v_rows jsonb;
+-- begin
+--   -- TODO: نفس طريقة تحويل التوكن لطالب المستخدمة في class_leaderboard
+--   -- select student_id into v_me from public.student_sessions where token = p_token;
+--   if v_me is null then return jsonb_build_object('ok', false, 'error', 'auth'); end if;
+--
+--   -- ترتيب الطالب الحالي (بالنقاط أو بالإتقان حسب اللي متّفق عليه)
+--   -- TODO: استبدل المصدر بالـview/الجدول الفعلي
+--   with ranked as (
+--     select student_id,
+--            row_number() over (order by points desc, mastered desc) as rk
+--       from public.student_scores
+--   )
+--   select rk into v_rank from ranked where student_id = v_me;
+--
+--   -- الشريحة: ٣٠ لاعب حوالين مركز الطالب
+--   v_lo := greatest(1, v_rank - (p_size / 2));
+--   v_hi := v_lo + p_size - 1;
+--
+--   with ranked as (
+--     select student_id, points, mastered,
+--            row_number() over (order by points desc, mastered desc) as rk
+--       from public.student_scores
+--   )
+--   select jsonb_agg(jsonb_build_object(
+--            'rank',     r.rk,
+--            'alias',    'صيّاد ' || (100 + (abs(hashtext(r.student_id::text)) % 900)),
+--            'mastered', r.mastered,
+--            'correct',  r.correct,
+--            'me',       (r.student_id = v_me)
+--          ) order by r.rk)
+--     into v_rows
+--     from ranked r
+--    where r.rk between v_lo and v_hi;
+--
+--   return jsonb_build_object('ok', true, 'rows', coalesce(v_rows, '[]'::jsonb));
+-- end;
+-- $$;
+--
+-- grant execute on function public.class_league(uuid, int) to anon;
+
+-- ---------------------------------------------------------------------
+-- ٣) سقف المكافأة اليومي (١٢ دقيقة)
+-- ---------------------------------------------------------------------
+-- العميل بيقيس وقت اللعب المكافأ (localStorage: madina-reward-v1) وبيوقف
+-- econCredit بعد ١٢ دقيقة — والتعلّم والأسئلة مش متأثرين.
+-- القاعدة نفسها فيها حماية يومية (daily_cap) بالفعل، فمفيش تغيير مطلوب
+-- هنا دلوقتي. لو عايزين السقف يبقى وقت مش عدد: يتغيّر في نفس دالة
+-- student_econ_credit بعد ما تتأكد من شكلها.
+-- =====================================================================
