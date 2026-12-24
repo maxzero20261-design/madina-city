@@ -1,0 +1,59 @@
+/* ===== plan-v1.css · طبقة تنفيذ خطة مدينة العلم — المرحلة الأولى =====
+   بتتحمّل بعد app.css و study.css. مفيش تعديل على الملفات الأصلية هنا.
+   v1 — ٢٤ ديسمبر ٢٠٢٦
+   ١) لون الغلط بقى مقروء  ٢) نص القراءة ١٧/١.٧  ٣) أهداف لمس  ٤) الدوري الصغير  ٥) وضع بدون تلعيب */
+
+:root{
+  /* --red الأصلي #c0392b كان 3.62:1 على --ink-1 = فاشل WCAG AA.
+     #ef7a6d = 7.2:1 على --ink-1 (محسوب بمعادلة الإضاءة النسبية). */
+  --red:#ef7a6d;
+  --red-deep:#c0392b;
+  --read-fs:17px;
+  --read-lh:1.7;
+}
+
+/* ١) النص اللي بيتقرا فعلًا: ١٧ بكسل وارتفاع سطر ١.٧ (فئة ١٢–١٤) */
+.doc-body,
+.doc-lesson,
+.tcard-p,
+.mcard .ln,
+.panel p,
+.login-msg,
+#qSheet .btn{font-size:var(--read-fs);line-height:var(--read-lh)}
+.doc-title{font-size:20px;line-height:1.45;font-weight:800}
+
+/* ٢) أصغر نص في الواجهة ما ينزلش تحت ١٢.٥ بكسل */
+.cost-note,
+.doc-kind,
+.lbhead,
+.lbr i,
+.hlabel,
+.counter,
+.mtop small,
+.panel .sub,
+.mcard .st,
+.tagp,
+.v-next{font-size:12.5px;line-height:1.5}
+
+/* ٣) أهداف اللمس: ٤٤ حد أدنى، و٥٢ للأزرار الأساسية */
+.btn,.tab,.ttab,.nav,.lbbtn{min-height:44px}
+.btn.block,#qSheet .btn{min-height:52px}
+
+/* ٤) الدوري الصغير — ٣٠ لاعب متقاربين، أسماء مستعارة، بدون مركز عام */
+#tahBoard .lbr{grid-template-columns:44px 1fr auto;padding:8px 8px}
+#tahBoard .lb-nm b{font-size:15px;letter-spacing:0}
+#tahBoard .lb-nm i{font-size:12.5px;line-height:1.5;color:var(--muted-2)}
+#tahBoard .lb-ms{font-size:13px;font-weight:800;color:var(--gold-soft);white-space:nowrap;text-align:center}
+#tahBoard .lb-ms i{display:block;font-size:11.5px;font-weight:400;color:var(--muted);font-style:normal}
+.plan-note{margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--muted-2);text-align:center}
+.plan-cap{margin:6px 0 0;padding:7px 10px;border:1px solid var(--frame);border-radius:8px;
+  background:linear-gradient(#1d1808,#151006);font-size:12.5px;line-height:1.6;color:var(--gold-soft);text-align:center}
+
+/* ٥) وضع «بدون تلعيب» — كل عنصر تلعيب بيتشال، والتعلّم بيفضل زي ما هو */
+html.no-gamify .lb-pt,
+html.no-gamify .lbbtn,
+html.no-gamify #tahBoard,
+html.no-gamify [data-ttab="board"]{display:none !important}
+html.no-gamify *{animation:none !important;transition:none !important}
+html.no-gamify .vital.energy{opacity:.5}
+html.no-gamify .lbr.me{box-shadow:none}
